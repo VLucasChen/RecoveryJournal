@@ -2,16 +2,16 @@
 //  RecoveryJournalApp.swift
 //  RecoveryJournal
 //
-//  Created by lucas huang on 1/10/26.
-//
 
+import SwiftData
 import SwiftUI
 
 @main
 struct RecoveryJournalApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootView()
         }
+        .modelContainer(for: RecoveryEntry.self)
     }
 }
