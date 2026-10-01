@@ -38,7 +38,11 @@ struct JournalView: View {
                         if thisWeekEntries.isEmpty == false {
                             Section("This week") {
                                 ForEach(thisWeekEntries) { entry in
-                                    entryRow(entry)
+                                    NavigationLink {
+                                        EntryDetailView(entry: entry)
+                                    } label: {
+                                        entryRow(entry)
+                                    }
                                 }
                                 .onDelete { offsets in
                                     deleteEntries(at: offsets, from: thisWeekEntries)
@@ -49,7 +53,11 @@ struct JournalView: View {
                         if earlierEntries.isEmpty == false {
                             Section("Earlier") {
                                 ForEach(earlierEntries) { entry in
-                                    entryRow(entry)
+                                    NavigationLink {
+                                        EntryDetailView(entry: entry)
+                                    } label: {
+                                        entryRow(entry)
+                                    }
                                 }
                                 .onDelete { offsets in
                                     deleteEntries(at: offsets, from: earlierEntries)
