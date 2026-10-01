@@ -28,31 +28,50 @@ struct EntryFormView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("How did today feel?") {
+                Section {
                     TextField("Describe your day...", text: $note, axis: .vertical)
                         .lineLimit(4...8)
+                } header: {
+                    Text("Description")
+                } footer: {
+                    Text("How did today feel? Anything you would want to remember at your next appointment.")
                 }
 
-                Section("Pain level") {
+                Section {
                     HStack {
                         Slider(value: $painLevel, in: 0...10, step: 1)
                         Text("\(Int(painLevel))")
                             .font(.headline)
                             .frame(width: 28, alignment: .trailing)
                     }
+                } header: {
+                    Text("Pain level")
+                } footer: {
+                    Text("0 is no pain, 10 is the worst pain you can imagine.")
                 }
 
-                Section("Mobility") {
+                Section {
                     HStack {
                         Slider(value: $mobility, in: 0...10, step: 1)
                         Text("\(Int(mobility))")
                             .font(.headline)
                             .frame(width: 28, alignment: .trailing)
                     }
+                } header: {
+                    Text("Mobility")
+                } footer: {
+                    Text("0 is unable to move the joint, 10 is moving normally.")
                 }
 
                 Section {
-                    DatePicker("Date", selection: $date, displayedComponents: .date)
+                    DatePicker(
+                        "Date",
+                        selection: $date,
+                        in: ...Date.now,
+                        displayedComponents: .date
+                    )
+                } footer: {
+                    Text("You can record today or an earlier day, but not a future one.")
                 }
             }
             .navigationTitle(isEditing ? "Edit entry" : "New entry")

@@ -13,14 +13,26 @@ struct EntryDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 12) {
-                HStack(spacing: 12) {
-                    statCard("Pain", value: entry.painLevel, tone: .forPain(entry.painLevel))
-                    statCard("Mobility", value: entry.mobility, tone: .forMobility(entry.mobility))
+            VStack(alignment: .leading, spacing: 20) {
+                section("Description") {
+                    descriptionCard
                 }
 
-                if entry.note.isEmpty == false {
-                    noteCard
+                section("Ratings for this day") {
+                    HStack(spacing: 12) {
+                        ratingCard(
+                            "Pain level",
+                            value: entry.painLevel,
+                            tone: .forPain(entry.painLevel),
+                            meaning: "0 is no pain, 10 is the worst"
+                        )
+                        ratingCard(
+                            "Mobility",
+                            value: entry.mobility,
+                            tone: .forMobility(entry.mobility),
+                            meaning: "0 is unable to move, 10 is normal"
+                        )
+                    }
                 }
             }
             .padding()
@@ -40,27 +52,28 @@ struct EntryDetailView: View {
         }
     }
 
-    private func statCard(_ label: String, value: Int, tone: RatingTone) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label)
+    /// A captioned block, so every part of the screen says what it is.
+    private func section<Content: View>(
+        _ caption: String,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(caption)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
-            Text("\(value)")
-                .font(.largeTitle)
-                .fontWeight(.semibold)
-                .foregroundStyle(tone.color)
+            content()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
-    private var noteCard: some View {
+    private var descriptionCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(entry.note)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if entry.note.isEmpty {
+                Text("No description was recorded for this day.")
+                    .foregroundStyle(.secondary)
+            } else {
+                Text(entry.note)
+            }
 
             if entry.wasTranscribed {
                 Divider()
@@ -74,6 +87,39 @@ struct EntryDetailView: View {
                 .foregroundStyle(.secondary)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(Color(.secondarySystemGroupedBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    private func ratingCard(
+        _ label: String,
+        value: Int,
+        tone: RatingTone,
+        meaning: String
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
+                Text("\(value)")
+                    .font(.largeTitle)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(tone.color)
+
+                Text("/ 10")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+
+            Text(meaning)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
         .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 12))
