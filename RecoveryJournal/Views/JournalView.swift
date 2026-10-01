@@ -10,6 +10,8 @@ struct JournalView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \RecoveryEntry.date, order: .reverse) private var entries: [RecoveryEntry]
 
+    @State private var isShowingEntryForm = false
+
     private var thisWeekEntries: [RecoveryEntry] {
         entries.filter { isThisWeek($0.date) }
     }
@@ -22,11 +24,15 @@ struct JournalView: View {
         NavigationStack {
             Group {
                 if entries.isEmpty {
-                    ContentUnavailableView(
-                        "Start your first entry",
-                        systemImage: "book.pages",
-                        description: Text("Record how your recovery feels today. It takes less than a minute.")
-                    )
+                    ContentUnavailableView {
+                        Label("Start your first entry", systemImage: "book.pages")
+                    } description: {
+                        Text("Record how your recovery feels today. It takes less than a minute.")
+                    } actions: {
+                        Button("New entry") {
+                            isShowingEntryForm = true
+                        }
+                    }
                 } else {
                     List {
                         if thisWeekEntries.isEmpty == false {
@@ -54,6 +60,18 @@ struct JournalView: View {
                 }
             }
             .navigationTitle("Journal")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        isShowingEntryForm = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                }
+            }
+            .sheet(isPresented: $isShowingEntryForm) {
+                EntryFormView()
+            }
         }
     }
 
