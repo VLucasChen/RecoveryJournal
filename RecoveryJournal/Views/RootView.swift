@@ -9,17 +9,14 @@ import SwiftUI
 struct RootView: View {
     var body: some View {
         TabView {
-            Tab("Journal", systemImage: "book.pages") {
-                JournalView()
-            }
+            JournalView()
+                .tabItem { Label("Journal", systemImage: "book.pages") }
 
-            Tab("Summaries", systemImage: "doc.text") {
-                SummariesView()
-            }
+            SummariesView()
+                .tabItem { Label("Summaries", systemImage: "doc.text") }
 
-            Tab("Trends", systemImage: "chart.xyaxis.line") {
-                TrendsView()
-            }
+            TrendsView()
+                .tabItem { Label("Trends", systemImage: "chart.xyaxis.line") }
         }
     }
 }

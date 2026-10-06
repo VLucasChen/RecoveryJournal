@@ -14,7 +14,6 @@ final class RecoveryEntry {
     var note: String
     var painLevel: Int
     var mobility: Int
-    var wasTranscribed: Bool
     var createdAt: Date
 
     init(
@@ -23,7 +22,6 @@ final class RecoveryEntry {
         note: String = "",
         painLevel: Int = 5,
         mobility: Int = 5,
-        wasTranscribed: Bool = false,
         createdAt: Date = .now
     ) {
         self.id = id
@@ -31,8 +29,14 @@ final class RecoveryEntry {
         self.note = note
         self.painLevel = painLevel
         self.mobility = mobility
-        self.wasTranscribed = wasTranscribed
         self.createdAt = createdAt
+    }
+
+    /// The entry's day written out, for example "8 October 2026".
+    var formattedDate: String {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .long
+        return formatter.string(from: date)
     }
 }
 
@@ -50,10 +54,12 @@ enum RatingTone {
     static func forMobility(_ value: Int) -> RatingTone { from(score: value) }
 
     private static func from(score: Int) -> RatingTone {
-        switch score {
-        case 7...: .good
-        case 4...6: .fair
-        default: .poor
+        if score >= 7 {
+            return .good
+        } else if score >= 4 {
+            return .fair
+        } else {
+            return .poor
         }
     }
 

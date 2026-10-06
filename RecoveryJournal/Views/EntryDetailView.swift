@@ -14,11 +14,17 @@ struct EntryDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                section("Description") {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Description")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                     descriptionCard
                 }
 
-                section("Ratings for this day") {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Ratings for this day")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                     HStack(spacing: 12) {
                         ratingCard(
                             "Pain level",
@@ -38,7 +44,7 @@ struct EntryDetailView: View {
             .padding()
         }
         .background(Color(.systemGroupedBackground))
-        .navigationTitle(entry.date.formatted(.dateTime.day().month(.wide)))
+        .navigationTitle(entry.formattedDate)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -52,45 +58,18 @@ struct EntryDetailView: View {
         }
     }
 
-    /// A captioned block, so every part of the screen says what it is.
-    private func section<Content: View>(
-        _ caption: String,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(caption)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-
-            content()
-        }
-    }
-
     private var descriptionCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading) {
             if entry.note.isEmpty {
                 Text("No description was recorded for this day.")
                     .foregroundStyle(.secondary)
             } else {
                 Text(entry.note)
             }
-
-            if entry.wasTranscribed {
-                Divider()
-
-                HStack(spacing: 6) {
-                    Image(systemName: "mic.fill")
-                        .font(.caption)
-                    Text("Transcribed from voice")
-                        .font(.caption)
-                }
-                .foregroundStyle(.secondary)
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
     }
 
     private func ratingCard(
@@ -121,8 +100,7 @@ struct EntryDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
     }
 }
 
@@ -134,8 +112,7 @@ struct EntryDetailView: View {
     let entry = RecoveryEntry(
         note: "Knee felt stiff walking up stairs this morning, but it loosened after the warm-up. Did the full set without stopping.",
         painLevel: 4,
-        mobility: 7,
-        wasTranscribed: true
+        mobility: 7
     )
     container.mainContext.insert(entry)
 

@@ -86,7 +86,7 @@ struct JournalView: View {
     private func entryRow(_ entry: RecoveryEntry) -> some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(entry.date.formatted(.dateTime.day().month(.wide)))
+                Text(entry.formattedDate)
                     .font(.headline)
 
                 if entry.note.isEmpty == false {
@@ -103,12 +103,6 @@ struct JournalView: View {
             }
 
             Spacer()
-
-            if entry.wasTranscribed {
-                Image(systemName: "mic.fill")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
         }
     }
 
@@ -118,7 +112,7 @@ struct JournalView: View {
             .foregroundStyle(tone.color)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(tone.color.opacity(0.15), in: Capsule())
+            .background(tone.color.opacity(0.15), in: RoundedRectangle(cornerRadius: 8))
     }
 
     private func deleteEntries(at offsets: IndexSet, from section: [RecoveryEntry]) {
@@ -140,7 +134,7 @@ struct JournalView: View {
     )
 
     let samples = [
-        RecoveryEntry(date: .now, note: "Knee felt stiff walking up stairs this morning.", painLevel: 4, mobility: 7, wasTranscribed: true),
+        RecoveryEntry(date: .now, note: "Knee felt stiff walking up stairs this morning.", painLevel: 4, mobility: 7),
         RecoveryEntry(date: .now.addingTimeInterval(-86_400), note: "Managed the full set of exercises.", painLevel: 3, mobility: 7),
         RecoveryEntry(date: .now.addingTimeInterval(-86_400 * 10), note: "Rest day, some swelling by evening.", painLevel: 6, mobility: 4),
     ]
