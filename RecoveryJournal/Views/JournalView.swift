@@ -10,8 +10,6 @@ struct JournalView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \RecoveryEntry.date, order: .reverse) private var entries: [RecoveryEntry]
 
-    /// One sheet for both new and edited entries. `formEntry` is the entry
-    /// being edited, or nil for a new one; `formDate` is a new entry's day.
     @State private var isShowingForm = false
     @State private var formEntry: RecoveryEntry?
     @State private var formDate = Date()
@@ -74,8 +72,6 @@ struct JournalView: View {
                     }
                 }
             }
-            // Each day keeps one entry, so a second tap on + today asks what
-            // the patient means instead of making a second entry for today.
             .confirmationDialog(
                 "You have already recorded today",
                 isPresented: $isChoosingWhichDay,
@@ -98,11 +94,6 @@ struct JournalView: View {
         }
     }
 
-    // MARK: - Weeks
-
-    /// The entries split into Monday to Sunday weeks, newest first. The
-    /// entries already come newest first, so each one either belongs to the
-    /// week being filled or starts the next, older week.
     private var weeks: [JournalWeek] {
         var result: [JournalWeek] = []
 
@@ -118,8 +109,6 @@ struct JournalView: View {
 
         return result
     }
-
-    // MARK: - Starting an entry
 
     private func startNewEntry() {
         if todaysEntry == nil {
@@ -137,8 +126,6 @@ struct JournalView: View {
         }
     }
 
-    /// The latest day before today with nothing recorded, which is the day a
-    /// patient catching up most likely means.
     private func mostRecentMissedDay() -> Date {
         let calendar = Calendar.current
 
@@ -154,8 +141,6 @@ struct JournalView: View {
 
         return calendar.date(byAdding: .day, value: -1, to: Date()) ?? Date()
     }
-
-    // MARK: - Rows
 
     private func entryRow(_ entry: RecoveryEntry) -> some View {
         VStack(alignment: .leading, spacing: 6) {

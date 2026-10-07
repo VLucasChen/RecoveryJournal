@@ -10,13 +10,10 @@ import SwiftUI
 @Model
 final class RecoveryEntry {
     @Attribute(.unique) var id: UUID
-    /// The day this entry is about. Can be an earlier day, because a patient
-    /// may fill in a day they missed.
     var date: Date
     var note: String
     var painLevel: Int
     var mobility: Int
-    /// When the entry was actually written.
     var createdAt: Date
 
     init(
@@ -35,8 +32,6 @@ final class RecoveryEntry {
         self.createdAt = createdAt
     }
 
-    /// For example "Sunday, 4 October". The year is added only when it is not
-    /// this year, so last October cannot be mistaken for this one.
     var formattedDate: String {
         let formatter = DateFormatter()
 
@@ -52,11 +47,6 @@ final class RecoveryEntry {
     }
 }
 
-/// How well a rating reads, used to colour the ratings.
-///
-/// Pain and mobility run in opposite directions: a low pain score is good,
-/// a high mobility score is good. Pain is turned around first (10 - pain) so
-/// one set of thresholds works for both.
 enum RatingTone {
     case good
     case fair

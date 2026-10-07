@@ -6,13 +6,10 @@
 import SwiftData
 import SwiftUI
 
-/// Used for both creating a new entry and editing an existing one.
-/// Passing an existing entry switches the form into edit mode.
 struct EntryFormView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
-    /// Every entry, so the form can tell when the chosen day already has one.
     @Query private var allEntries: [RecoveryEntry]
 
     let existingEntry: RecoveryEntry?
@@ -23,8 +20,6 @@ struct EntryFormView: View {
     @State private var mobility = 5.0
     @State private var date = Date()
 
-    /// So the starting values are put into the form only once, not again
-    /// over whatever the patient has typed.
     @State private var hasLoadedValues = false
 
     init(existingEntry: RecoveryEntry? = nil, initialDate: Date = Date()) {
@@ -108,8 +103,6 @@ struct EntryFormView: View {
         }
     }
 
-    /// Asks about the day being recorded, so filling in a missed day does not
-    /// ask how "today" felt.
     private var feelingQuestion: String {
         if Calendar.current.isDateInToday(date) {
             return "How did today feel?"
@@ -119,8 +112,6 @@ struct EntryFormView: View {
         return "How did \(formatter.string(from: date)) feel?"
     }
 
-    /// Another entry already on the chosen day, other than the one being
-    /// edited. While there is one, Save is turned off.
     private var clashingEntry: RecoveryEntry? {
         allEntries.first { other in
             other.id != existingEntry?.id && Calendar.current.isDate(other.date, inSameDayAs: date)
