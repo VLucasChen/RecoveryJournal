@@ -62,6 +62,12 @@ struct TrendsView: View {
                     .foregroundStyle(.secondary)
 
                 chart
+
+                if hasSkippedDays {
+                    Text("A dashed line crosses days with no entry.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -71,24 +77,30 @@ struct TrendsView: View {
 
     private var chart: some View {
         Chart {
-            ForEach(entriesInRange) { entry in
+            ForEach(segments) { segment in
                 LineMark(
-                    x: .value("Day", startOfDay(entry.date)),
-                    y: .value("Score", entry.painLevel)
+                    x: .value("Day", segment.startDay),
+                    y: .value("Score", segment.startScore),
+                    series: .value("Segment", segment.id.uuidString)
                 )
-                .foregroundStyle(by: .value("Measure", "Pain"))
+                .foregroundStyle(by: .value("Measure", segment.measure))
+                .lineStyle(StrokeStyle(lineWidth: 2, dash: segment.skipsDays ? [5, 4] : []))
 
+                LineMark(
+                    x: .value("Day", segment.endDay),
+                    y: .value("Score", segment.endScore),
+                    series: .value("Segment", segment.id.uuidString)
+                )
+                .foregroundStyle(by: .value("Measure", segment.measure))
+                .lineStyle(StrokeStyle(lineWidth: 2, dash: segment.skipsDays ? [5, 4] : []))
+            }
+
+            ForEach(entriesInRange) { entry in
                 PointMark(
                     x: .value("Day", startOfDay(entry.date)),
                     y: .value("Score", entry.painLevel)
                 )
                 .foregroundStyle(by: .value("Measure", "Pain"))
-
-                LineMark(
-                    x: .value("Day", startOfDay(entry.date)),
-                    y: .value("Score", entry.mobility)
-                )
-                .foregroundStyle(by: .value("Measure", "Mobility"))
 
                 PointMark(
                     x: .value("Day", startOfDay(entry.date)),
@@ -170,6 +182,41 @@ struct TrendsView: View {
         }
         let days = Calendar.current.dateComponents([.day], from: first, to: last).day ?? 0
         return days > 31
+    }
+
+    private var segments: [ChartSegment] {
+        var result: [ChartSegment] = []
+        if entriesInRange.count < 2 {
+            return result
+        }
+
+        for index in 1..<entriesInRange.count {
+            let before = entriesInRange[index - 1]
+            let after = entriesInRange[index]
+            let startDay = startOfDay(before.date)
+            let endDay = startOfDay(after.date)
+            let daysApart = Calendar.current.dateComponents([.day], from: startDay, to: endDay).day ?? 1
+
+            result.append(ChartSegment(
+                measure: "Pain",
+                startDay: startDay, startScore: before.painLevel,
+                endDay: endDay, endScore: after.painLevel,
+                skipsDays: daysApart > 1
+            ))
+            result.append(ChartSegment(
+                measure: "Mobility",
+                startDay: startDay, startScore: before.mobility,
+                endDay: endDay, endScore: after.mobility,
+                skipsDays: daysApart > 1
+            ))
+        }
+        return result
+    }
+
+    private var hasSkippedDays: Bool {
+        segments.contains { segment in
+            segment.skipsDays
+        }
     }
 
     private var labelledDays: [Date] {
@@ -254,6 +301,16 @@ struct TrendsView: View {
         }
         return formatter.string(from: date)
     }
+}
+
+struct ChartSegment: Identifiable {
+    let id = UUID()
+    let measure: String
+    let startDay: Date
+    let startScore: Int
+    let endDay: Date
+    let endScore: Int
+    let skipsDays: Bool
 }
 
 enum TrendRange: CaseIterable, Identifiable {
