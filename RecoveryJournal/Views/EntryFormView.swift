@@ -22,6 +22,9 @@ struct EntryFormView: View {
 
     @State private var hasLoadedValues = false
 
+    @State private var transcriber = SpeechTranscriber()
+    @State private var noteBeforeDictation = ""
+
     init(existingEntry: RecoveryEntry? = nil, initialDate: Date = Date()) {
         self.existingEntry = existingEntry
         self.initialDate = initialDate
@@ -35,10 +38,27 @@ struct EntryFormView: View {
                 Section {
                     TextField("Describe your day...", text: $note, axis: .vertical)
                         .lineLimit(4...8)
+
+                    Button {
+                        toggleDictation()
+                    } label: {
+                        if transcriber.isRecording {
+                            Label("Stop dictating", systemImage: "stop.circle.fill")
+                        } else {
+                            Label("Dictate", systemImage: "mic")
+                        }
+                    }
                 } header: {
                     Text("Description")
                 } footer: {
-                    Text("\(feelingQuestion) Anything you would want to remember at your next appointment.")
+                    if let errorMessage = transcriber.errorMessage {
+                        Text(errorMessage)
+                            .foregroundStyle(.orange)
+                    } else if transcriber.isRecording {
+                        Text("Listening. Your words appear above as you speak.")
+                    } else {
+                        Text("\(feelingQuestion) Anything you would want to remember at your next appointment.")
+                    }
                 }
 
                 Section {
@@ -100,6 +120,12 @@ struct EntryFormView: View {
                 }
             }
             .onAppear(perform: loadExistingValues)
+            .onDisappear {
+                transcriber.stop()
+            }
+            .onChange(of: transcriber.transcript) {
+                addDictatedText()
+            }
         }
     }
 
@@ -132,7 +158,31 @@ struct EntryFormView: View {
         date = existingEntry.date
     }
 
+    private func toggleDictation() {
+        if transcriber.isRecording {
+            transcriber.stop()
+        } else {
+            noteBeforeDictation = note
+            Task {
+                await transcriber.start()
+            }
+        }
+    }
+
+    private func addDictatedText() {
+        if transcriber.transcript.isEmpty {
+            return
+        }
+
+        if noteBeforeDictation.isEmpty {
+            note = transcriber.transcript
+        } else {
+            note = noteBeforeDictation + " " + transcriber.transcript
+        }
+    }
+
     private func saveEntry() {
+        transcriber.stop()
         let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
 
         if let existingEntry {
