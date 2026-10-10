@@ -23,5 +23,5 @@ struct RootView: View {
 
 #Preview {
     RootView()
-        .modelContainer(for: RecoveryEntry.self, inMemory: true)
+        .modelContainer(for: [RecoveryEntry.self, RecoverySummary.self], inMemory: true)
 }
