@@ -3,21 +3,306 @@
 //  RecoveryJournal
 //
 
+import Charts
+import SwiftData
 import SwiftUI
 
 struct TrendsView: View {
+    @Query(sort: \RecoveryEntry.date) private var entries: [RecoveryEntry]
+
+    @State private var range = TrendRange.week
+
     var body: some View {
         NavigationStack {
-            ContentUnavailableView(
-                "Not enough data yet",
-                systemImage: "chart.xyaxis.line",
-                description: Text("Record a few entries to see how your recovery is tracking.")
-            )
+            ScrollView {
+                VStack(spacing: 16) {
+                    Picker("Period", selection: $range) {
+                        ForEach(TrendRange.allCases) { range in
+                            Text(range.title).tag(range)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+
+                    chartCard
+
+                    HStack(spacing: 12) {
+                        statCard("Average pain", value: averageText(of: entriesInRange.map { entry in entry.painLevel }))
+                        statCard("Average mobility", value: averageText(of: entriesInRange.map { entry in entry.mobility }))
+                    }
+
+                    statCard("Days recorded", value: "\(entriesInRange.count)")
+                }
+                .padding()
+            }
+            .background(Color(.systemGroupedBackground))
             .navigationTitle("Trends")
+        }
+    }
+
+    private var chartCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if entries.isEmpty {
+                emptyMessage(
+                    "Nothing recorded yet",
+                    detail: "Once you have recorded a couple of days, your pain and mobility are charted here."
+                )
+            } else if entriesInRange.isEmpty {
+                emptyMessage(
+                    "Nothing in this period",
+                    detail: "You have entries, but none in the \(range.title.lowercased()). Choose All to see them."
+                )
+            } else if entriesInRange.count < 2 {
+                emptyMessage(
+                    "Only one day so far",
+                    detail: "A line needs two days to join up. Record another day and the trend appears here."
+                )
+            } else {
+                Text(chartedSpan)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+
+                chart
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    private var chart: some View {
+        Chart {
+            ForEach(entriesInRange) { entry in
+                LineMark(
+                    x: .value("Day", startOfDay(entry.date)),
+                    y: .value("Score", entry.painLevel)
+                )
+                .foregroundStyle(by: .value("Measure", "Pain"))
+
+                PointMark(
+                    x: .value("Day", startOfDay(entry.date)),
+                    y: .value("Score", entry.painLevel)
+                )
+                .foregroundStyle(by: .value("Measure", "Pain"))
+
+                LineMark(
+                    x: .value("Day", startOfDay(entry.date)),
+                    y: .value("Score", entry.mobility)
+                )
+                .foregroundStyle(by: .value("Measure", "Mobility"))
+
+                PointMark(
+                    x: .value("Day", startOfDay(entry.date)),
+                    y: .value("Score", entry.mobility)
+                )
+                .foregroundStyle(by: .value("Measure", "Mobility"))
+            }
+        }
+        .chartForegroundStyleScale(["Pain": Color.red, "Mobility": Color.green])
+        .chartYScale(domain: 0...10)
+        .chartYAxis {
+            AxisMarks(position: .leading, values: [0, 5, 10])
+        }
+        .chartXScale(domain: firstChartDay...lastChartDay)
+        .chartXAxis {
+            AxisMarks(values: labelledDays) { value in
+                AxisGridLine()
+                AxisValueLabel(anchor: .top) {
+                    if let date = value.as(Date.self) {
+                        Text(axisLabel(date))
+                    }
+                }
+            }
+        }
+        .frame(height: 220)
+    }
+
+    private func emptyMessage(_ title: String, detail: String) -> some View {
+        VStack(spacing: 8) {
+            Image(systemName: "chart.xyaxis.line")
+                .font(.largeTitle)
+                .foregroundStyle(.secondary)
+
+            Text(title)
+                .font(.headline)
+
+            Text(detail)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 40)
+    }
+
+    private func statCard(_ label: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            Text(value)
+                .font(.largeTitle)
+                .fontWeight(.semibold)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    private var entriesInRange: [RecoveryEntry] {
+        guard let earliest = range.earliestDate else {
+            return entries
+        }
+        return entries.filter { entry in
+            entry.date >= earliest
+        }
+    }
+
+    private var recordedDays: [Date] {
+        entriesInRange.map { entry in
+            startOfDay(entry.date)
+        }
+    }
+
+    private var spansMoreThanAMonth: Bool {
+        guard let first = recordedDays.first, let last = recordedDays.last else {
+            return false
+        }
+        let days = Calendar.current.dateComponents([.day], from: first, to: last).day ?? 0
+        return days > 31
+    }
+
+    private var labelledDays: [Date] {
+        guard let first = recordedDays.first, let last = recordedDays.last else {
+            return []
+        }
+
+        let maximumLabels = spansMoreThanAMonth ? 4 : 7
+        let smallestGap = last.timeIntervalSince(first) / Double(maximumLabels - 1)
+
+        var result = [first]
+        for day in recordedDays {
+            if let previous = result.last, day.timeIntervalSince(previous) >= smallestGap {
+                result.append(day)
+            }
+        }
+
+        if let previous = result.last, previous != last {
+            if result.count > 1 && last.timeIntervalSince(previous) < smallestGap {
+                result.removeLast()
+            }
+            result.append(last)
+        }
+        return result
+    }
+
+    private var edgeSpace: TimeInterval {
+        guard let first = recordedDays.first, let last = recordedDays.last else {
+            return 0
+        }
+        let halfADay: TimeInterval = 12 * 60 * 60
+        return max(halfADay, last.timeIntervalSince(first) * 0.08)
+    }
+
+    private var firstChartDay: Date {
+        let first = recordedDays.first ?? Date()
+        return first.addingTimeInterval(-edgeSpace)
+    }
+
+    private var lastChartDay: Date {
+        let last = recordedDays.last ?? Date()
+        return last.addingTimeInterval(edgeSpace)
+    }
+
+    private var chartedSpan: String {
+        guard let first = recordedDays.first, let last = recordedDays.last else {
+            return ""
+        }
+
+        let formatter = DateFormatter()
+        let thisYear = Calendar.current.component(.year, from: Date())
+        if Calendar.current.component(.year, from: first) == thisYear {
+            formatter.dateFormat = "d MMM"
+        } else {
+            formatter.dateFormat = "d MMM yyyy"
+        }
+        return "\(formatter.string(from: first)) to \(formatter.string(from: last))"
+    }
+
+    private func averageText(of scores: [Int]) -> String {
+        if scores.isEmpty {
+            return "-"
+        }
+
+        var total = 0
+        for score in scores {
+            total += score
+        }
+        return String(format: "%.1f", Double(total) / Double(scores.count))
+    }
+
+    private func startOfDay(_ date: Date) -> Date {
+        Calendar.current.startOfDay(for: date)
+    }
+
+    private func axisLabel(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        if spansMoreThanAMonth {
+            formatter.dateFormat = "d MMM"
+        } else {
+            formatter.dateFormat = "d"
+        }
+        return formatter.string(from: date)
+    }
+}
+
+enum TrendRange: CaseIterable, Identifiable {
+    case week
+    case month
+    case all
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .week: "Last 7 days"
+        case .month: "Last 30 days"
+        case .all: "All"
+        }
+    }
+
+    var earliestDate: Date? {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+
+        switch self {
+        case .week:
+            return calendar.date(byAdding: .day, value: -6, to: today)
+        case .month:
+            return calendar.date(byAdding: .day, value: -29, to: today)
+        case .all:
+            return nil
         }
     }
 }
 
-#Preview {
+#Preview("With data") {
+    let container = try! ModelContainer(
+        for: RecoveryEntry.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    )
+
+    let samples = [(-6, 6, 3), (-5, 5, 4), (-4, 4, 5), (-1, 4, 7), (0, 3, 7)]
+    for (daysAgo, pain, mobility) in samples {
+        let date = Calendar.current.date(byAdding: .day, value: daysAgo, to: Date()) ?? Date()
+        container.mainContext.insert(RecoveryEntry(date: date, painLevel: pain, mobility: mobility))
+    }
+
+    return TrendsView()
+        .modelContainer(container)
+}
+
+#Preview("Empty") {
     TrendsView()
+        .modelContainer(for: RecoveryEntry.self, inMemory: true)
 }
