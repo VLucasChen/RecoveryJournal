@@ -1,0 +1,103 @@
+//
+//  JournalExport.swift
+//  RecoveryJournal
+//
+
+import CoreTransferable
+import Foundation
+import UniformTypeIdentifiers
+
+enum JournalExport {
+    static func text(for summary: RecoverySummary, entries: [RecoveryEntry]) -> String {
+        var lines: [String] = []
+
+        lines.append("Recovery summary: \(fullDate(summary.periodStart)) to \(fullDate(summary.periodEnd))")
+        lines.append("Made on \(fullDate(summary.createdAt)).")
+        lines.append("")
+
+        lines.append("OVERVIEW")
+        lines.append(summary.overview)
+        lines.append("")
+
+        lines.append("KEY POINTS")
+        var number = 1
+        for point in summary.points {
+            lines.append("\(number). \(point.text)")
+            for source in point.sources {
+                if source.quote.isEmpty {
+                    lines.append("   From \(shortDate(source.entryDate)): the ratings that day")
+                } else {
+                    lines.append("   From \(shortDate(source.entryDate)): \"\(source.quote)\"")
+                }
+            }
+            number += 1
+        }
+        lines.append("")
+
+        let entriesInPeriod = entries.filter { entry in
+            entry.date >= summary.periodStart && entry.date <= summary.periodEnd
+        }
+        if entriesInPeriod.isEmpty == false {
+            lines.append("DAILY RATINGS")
+            lines.append("Pain: 0 is no pain, 10 is the worst imaginable. Mobility: 0 is unable to move the joint, 10 is moving normally.")
+            for entry in entriesInPeriod.sorted(by: { first, second in first.date < second.date }) {
+                lines.append("\(shortDate(entry.date)): pain \(entry.painLevel), mobility \(entry.mobility)")
+            }
+            lines.append("")
+        }
+
+        lines.append("Written by AI from the patient's own journal entries in the Recovery Journal app. It is not a clinical assessment.")
+
+        return lines.joined(separator: "\n")
+    }
+
+    static func csv(for entries: [RecoveryEntry]) -> String {
+        var rows = ["Date,Pain (0 to 10),Mobility (0 to 10),Description"]
+
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+
+        for entry in entries.sorted(by: { first, second in first.date < second.date }) {
+            let fields = [
+                formatter.string(from: entry.date),
+                "\(entry.painLevel)",
+                "\(entry.mobility)",
+                csvField(entry.note),
+            ]
+            rows.append(fields.joined(separator: ","))
+        }
+
+        return rows.joined(separator: "\n")
+    }
+
+    private static func csvField(_ value: String) -> String {
+        if value.contains(",") || value.contains("\"") || value.contains("\n") {
+            return "\"" + value.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+        }
+        return value
+    }
+
+    private static func fullDate(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "EEEE, d MMMM yyyy"
+        return formatter.string(from: date)
+    }
+
+    private static func shortDate(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "EEE d MMM"
+        return formatter.string(from: date)
+    }
+}
+
+struct JournalSpreadsheet: Transferable {
+    let csv: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .commaSeparatedText) { spreadsheet in
+            Data(spreadsheet.csv.utf8)
+        }
+        .suggestedFileName("Recovery journal.csv")
+    }
+}

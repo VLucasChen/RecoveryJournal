@@ -48,6 +48,17 @@ struct SummaryDetailView: View {
         }
         .navigationTitle(summary.periodText)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                ShareLink(
+                    item: JournalExport.text(for: summary, entries: entries),
+                    subject: Text("Recovery summary, \(summary.periodText)"),
+                    preview: SharePreview("Recovery summary, \(summary.periodText)")
+                ) {
+                    Image(systemName: "square.and.arrow.up")
+                }
+            }
+        }
     }
 
     private func entry(for source: SummarySource) -> RecoveryEntry? {
