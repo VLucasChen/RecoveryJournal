@@ -12,6 +12,7 @@ struct SummariesView: View {
     @Query(sort: \RecoveryEntry.date) private var entries: [RecoveryEntry]
 
     @State private var isMaking = false
+    @State private var isChoosingPeriod = false
     @State private var isShowingError = false
     @State private var errorMessage = ""
 
@@ -20,9 +21,7 @@ struct SummariesView: View {
             List {
                 Section {
                     Button {
-                        Task {
-                            await makeSummary()
-                        }
+                        isChoosingPeriod = true
                     } label: {
                         if isMaking {
                             HStack(spacing: 12) {
@@ -30,15 +29,15 @@ struct SummariesView: View {
                                 Text("Writing your summary...")
                             }
                         } else {
-                            Label("Summarise the last 7 days", systemImage: "sparkles")
+                            Label("New summary", systemImage: "sparkles")
                         }
                     }
-                    .disabled(isMaking || entriesToSummarise.isEmpty)
+                    .disabled(isMaking || entries.isEmpty)
                 } footer: {
-                    if entriesToSummarise.isEmpty {
-                        Text("Record at least one day in the last 7 days to make a summary.")
+                    if entries.isEmpty {
+                        Text("Record some entries first, then choose which days to summarise.")
                     } else {
-                        Text("The descriptions and ratings from \(daysText(entriesToSummarise.count)) are sent to Google Gemini to write the summary. The summary is then saved on this phone.")
+                        Text("Choose which days to summarise. The summary is written by Google Gemini and saved on this phone.")
                     }
                 }
 
@@ -56,20 +55,18 @@ struct SummariesView: View {
                 }
             }
             .navigationTitle("Summaries")
+            .sheet(isPresented: $isChoosingPeriod) {
+                NewSummaryView { start, end in
+                    Task {
+                        await makeSummary(from: start, to: end)
+                    }
+                }
+            }
             .alert("Couldn't make a summary", isPresented: $isShowingError) {
                 Button("OK", role: .cancel) { }
             } message: {
                 Text(errorMessage)
             }
-        }
-    }
-
-    private var entriesToSummarise: [RecoveryEntry] {
-        guard let earliest = TrendRange.week.earliestDate else {
-            return entries
-        }
-        return entries.filter { entry in
-            entry.date >= earliest
         }
     }
 
@@ -85,17 +82,18 @@ struct SummariesView: View {
         }
     }
 
-    private func makeSummary() async {
-        let sentEntries = entriesToSummarise
-        let start = TrendRange.week.earliestDate ?? Date()
-        let end = Date()
+    private func makeSummary(from start: Date, to end: Date) async {
+        let sentEntries = RecoverySummary.entries(entries, from: start, to: end)
+        if sentEntries.isEmpty {
+            return
+        }
 
         isMaking = true
         do {
             let response = try await SummaryService().summarise(sentEntries, from: start, to: end)
             let summary = RecoverySummary(
-                periodStart: start,
-                periodEnd: end,
+                periodStart: Calendar.current.startOfDay(for: start),
+                periodEnd: Calendar.current.startOfDay(for: end),
                 overview: response.overview,
                 points: makePoints(from: response, sentEntries: sentEntries)
             )
@@ -129,13 +127,6 @@ struct SummariesView: View {
         for index in offsets {
             modelContext.delete(summaries[index])
         }
-    }
-
-    private func daysText(_ count: Int) -> String {
-        if count == 1 {
-            return "1 day"
-        }
-        return "\(count) days"
     }
 }
 

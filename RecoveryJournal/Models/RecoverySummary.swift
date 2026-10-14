@@ -31,6 +31,17 @@ final class RecoverySummary {
         self.points = points
     }
 
+    static func entries(_ entries: [RecoveryEntry], from start: Date, to end: Date) -> [RecoveryEntry] {
+        let calendar = Calendar.current
+        let firstDay = calendar.startOfDay(for: start)
+        let lastDay = calendar.startOfDay(for: end)
+        let dayAfterLast = calendar.date(byAdding: .day, value: 1, to: lastDay) ?? lastDay
+
+        return entries.filter { entry in
+            entry.date >= firstDay && entry.date < dayAfterLast
+        }
+    }
+
     var periodText: String {
         let formatter = DateFormatter()
         let thisYear = Calendar.current.component(.year, from: Date())

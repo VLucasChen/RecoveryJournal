@@ -21,7 +21,7 @@ struct SettingsView: View {
             } header: {
                 Text("Your data")
             } footer: {
-                Text("Your entries and summaries are stored only on this phone, and there is no account. Nothing leaves the phone unless you share or export it yourself, or make a summary, which sends the last 7 days' descriptions and ratings to Google Gemini to write it.")
+                Text("Your entries and summaries are stored only on this phone, and there is no account. Nothing leaves the phone unless you share or export it yourself, or make a summary, which sends the chosen days' descriptions and ratings to Google Gemini to write it.")
             }
 
             Section {

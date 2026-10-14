@@ -34,9 +34,7 @@ enum JournalExport {
         }
         lines.append("")
 
-        let entriesInPeriod = entries.filter { entry in
-            entry.date >= summary.periodStart && entry.date <= summary.periodEnd
-        }
+        let entriesInPeriod = RecoverySummary.entries(entries, from: summary.periodStart, to: summary.periodEnd)
         if entriesInPeriod.isEmpty == false {
             lines.append("DAILY RATINGS")
             lines.append("Pain: 0 is no pain, 10 is the worst imaginable. Mobility: 0 is unable to move the joint, 10 is moving normally.")

@@ -1,0 +1,126 @@
+//
+//  NewSummaryView.swift
+//  RecoveryJournal
+//
+
+import SwiftData
+import SwiftUI
+
+struct NewSummaryView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    @Query(sort: \RecoveryEntry.date) private var entries: [RecoveryEntry]
+    @Query(sort: \RecoverySummary.periodEnd, order: .reverse) private var summaries: [RecoverySummary]
+
+    @State private var startDate = Calendar.current.date(byAdding: .day, value: -6, to: Date()) ?? Date()
+    @State private var endDate = Date()
+
+    let onSummarise: (Date, Date) -> Void
+
+    private let maximumDays = 62
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    DatePicker("From", selection: $startDate, in: ...endDate, displayedComponents: .date)
+                    DatePicker("To", selection: $endDate, in: startDate...Date.now, displayedComponents: .date)
+                } header: {
+                    Text("Period")
+                } footer: {
+                    if dayCount > maximumDays {
+                        Text("Choose a period of up to \(maximumDays) days.")
+                            .foregroundStyle(.orange)
+                    } else if entriesInPeriod.isEmpty {
+                        Text("There are no entries between these dates. Choose a period that includes some recorded days.")
+                            .foregroundStyle(.orange)
+                    } else {
+                        Text("\(daysText(entriesInPeriod.count)) in this period. Their descriptions and ratings are sent to Google Gemini to write the summary.")
+                    }
+                }
+
+                Section("Quick choices") {
+                    Button("Last 7 days") {
+                        chooseDays(7)
+                    }
+                    Button("Last 30 days") {
+                        chooseDays(30)
+                    }
+                    if let dayAfterLastSummary {
+                        Button("Since the last summary") {
+                            startDate = dayAfterLastSummary
+                            endDate = Date()
+                        }
+                    }
+                }
+            }
+            .navigationTitle("New summary")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Cancel") {
+                        dismiss()
+                    }
+                }
+
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Summarise") {
+                        onSummarise(startDate, endDate)
+                        dismiss()
+                    }
+                    .disabled(canSummarise == false)
+                }
+            }
+        }
+    }
+
+    private var entriesInPeriod: [RecoveryEntry] {
+        RecoverySummary.entries(entries, from: startDate, to: endDate)
+    }
+
+    private var dayCount: Int {
+        let calendar = Calendar.current
+        let firstDay = calendar.startOfDay(for: startDate)
+        let lastDay = calendar.startOfDay(for: endDate)
+        let days = calendar.dateComponents([.day], from: firstDay, to: lastDay).day ?? 0
+        return days + 1
+    }
+
+    private var canSummarise: Bool {
+        dayCount <= maximumDays && entriesInPeriod.isEmpty == false
+    }
+
+    private var dayAfterLastSummary: Date? {
+        guard let lastSummary = summaries.first else {
+            return nil
+        }
+
+        let calendar = Calendar.current
+        let lastDay = calendar.startOfDay(for: lastSummary.periodEnd)
+        guard let dayAfter = calendar.date(byAdding: .day, value: 1, to: lastDay) else {
+            return nil
+        }
+
+        if dayAfter > Date() {
+            return nil
+        }
+        return dayAfter
+    }
+
+    private func chooseDays(_ count: Int) {
+        endDate = Date()
+        startDate = Calendar.current.date(byAdding: .day, value: -(count - 1), to: endDate) ?? endDate
+    }
+
+    private func daysText(_ count: Int) -> String {
+        if count == 1 {
+            return "1 recorded day"
+        }
+        return "\(count) recorded days"
+    }
+}
+
+#Preview {
+    NewSummaryView { _, _ in }
+        .modelContainer(for: [RecoveryEntry.self, RecoverySummary.self], inMemory: true)
+}
