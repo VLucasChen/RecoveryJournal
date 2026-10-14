@@ -9,6 +9,8 @@ import SwiftUI
 struct EntryDetailView: View {
     let entry: RecoveryEntry
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     @State private var isShowingEditForm = false
 
     var body: some View {
@@ -25,19 +27,16 @@ struct EntryDetailView: View {
                     Text("Ratings for this day")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
-                    HStack(spacing: 12) {
-                        ratingCard(
-                            "Pain level",
-                            value: entry.painLevel,
-                            tone: .forPain(entry.painLevel),
-                            meaning: "0 is no pain, 10 is the worst"
-                        )
-                        ratingCard(
-                            "Mobility",
-                            value: entry.mobility,
-                            tone: .forMobility(entry.mobility),
-                            meaning: "0 is unable to move, 10 is normal"
-                        )
+                    if dynamicTypeSize.isAccessibilitySize {
+                        VStack(spacing: 12) {
+                            painCard
+                            mobilityCard
+                        }
+                    } else {
+                        HStack(alignment: .top, spacing: 12) {
+                            painCard
+                            mobilityCard
+                        }
                     }
                 }
             }
@@ -56,6 +55,24 @@ struct EntryDetailView: View {
         .sheet(isPresented: $isShowingEditForm) {
             EntryFormView(existingEntry: entry)
         }
+    }
+
+    private var painCard: some View {
+        ratingCard(
+            "Pain level",
+            value: entry.painLevel,
+            tone: .forPain(entry.painLevel),
+            meaning: "0 is no pain, 10 is the worst"
+        )
+    }
+
+    private var mobilityCard: some View {
+        ratingCard(
+            "Mobility",
+            value: entry.mobility,
+            tone: .forMobility(entry.mobility),
+            meaning: "0 is unable to move, 10 is normal"
+        )
     }
 
     private var descriptionCard: some View {

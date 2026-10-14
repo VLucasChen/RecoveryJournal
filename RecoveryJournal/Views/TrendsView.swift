@@ -10,6 +10,8 @@ import SwiftUI
 struct TrendsView: View {
     @Query(sort: \RecoveryEntry.date) private var entries: [RecoveryEntry]
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     @State private var range = TrendRange.week
 
     var body: some View {
@@ -25,9 +27,16 @@ struct TrendsView: View {
 
                     chartCard
 
-                    HStack(spacing: 12) {
-                        statCard("Average pain", value: averageText(of: entriesInRange.map { entry in entry.painLevel }))
-                        statCard("Average mobility", value: averageText(of: entriesInRange.map { entry in entry.mobility }))
+                    if dynamicTypeSize.isAccessibilitySize {
+                        VStack(spacing: 12) {
+                            averagePainCard
+                            averageMobilityCard
+                        }
+                    } else {
+                        HStack(spacing: 12) {
+                            averagePainCard
+                            averageMobilityCard
+                        }
                     }
 
                     statCard("Days recorded", value: "\(entriesInRange.count)")
@@ -127,7 +136,15 @@ struct TrendsView: View {
                 }
             }
         }
-        .frame(height: 220)
+        .frame(height: dynamicTypeSize.isAccessibilitySize ? 320 : 220)
+    }
+
+    private var averagePainCard: some View {
+        statCard("Average pain", value: averageText(of: entriesInRange.map { entry in entry.painLevel }))
+    }
+
+    private var averageMobilityCard: some View {
+        statCard("Average mobility", value: averageText(of: entriesInRange.map { entry in entry.mobility }))
     }
 
     private func emptyMessage(_ title: String, detail: String) -> some View {
@@ -234,7 +251,10 @@ struct TrendsView: View {
             return []
         }
 
-        let maximumLabels = spansMoreThanAMonth ? 4 : 7
+        var maximumLabels = 7
+        if spansMoreThanAMonth || dynamicTypeSize.isAccessibilitySize {
+            maximumLabels = 4
+        }
         let smallestGap = last.timeIntervalSince(first) / Double(maximumLabels - 1)
 
         var result = [first]

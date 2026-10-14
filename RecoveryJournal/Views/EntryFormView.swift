@@ -22,6 +22,8 @@ struct EntryFormView: View {
 
     @State private var hasLoadedValues = false
 
+    @ScaledMetric(relativeTo: .headline) private var ratingWidth: CGFloat = 28
+
     @State private var transcriber = SpeechTranscriber()
     @State private var noteBeforeDictation = ""
 
@@ -66,7 +68,7 @@ struct EntryFormView: View {
                         Slider(value: $painLevel, in: 0...10, step: 1)
                         Text("\(Int(painLevel))")
                             .font(.headline)
-                            .frame(width: 28, alignment: .trailing)
+                            .frame(width: ratingWidth, alignment: .trailing)
                     }
                 } header: {
                     Text("Pain level")
@@ -79,7 +81,7 @@ struct EntryFormView: View {
                         Slider(value: $mobility, in: 0...10, step: 1)
                         Text("\(Int(mobility))")
                             .font(.headline)
-                            .frame(width: 28, alignment: .trailing)
+                            .frame(width: ratingWidth, alignment: .trailing)
                     }
                 } header: {
                     Text("Mobility")

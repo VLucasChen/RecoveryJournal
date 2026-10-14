@@ -44,10 +44,16 @@ struct JournalView: View {
                                     deleteEntries(at: offsets, from: week.entries)
                                 }
                             } header: {
-                                HStack {
-                                    Text(week.title)
-                                    Spacer()
-                                    Text("\(week.recordedDays) of \(week.daysSoFar) days")
+                                ViewThatFits(in: .horizontal) {
+                                    HStack {
+                                        Text(week.title)
+                                        Spacer()
+                                        Text("\(week.recordedDays) of \(week.daysSoFar) days")
+                                    }
+                                    VStack(alignment: .leading) {
+                                        Text(week.title)
+                                        Text("\(week.recordedDays) of \(week.daysSoFar) days")
+                                    }
                                 }
                             }
                         }
@@ -144,8 +150,11 @@ struct JournalView: View {
 
     private func entryRow(_ entry: RecoveryEntry) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(entry.formattedDate)
-                .font(.headline)
+            ViewThatFits(in: .horizontal) {
+                Text(entry.formattedDate)
+                Text(entry.formattedDate.replacingOccurrences(of: ", ", with: "\n"))
+            }
+            .font(.headline)
 
             if entry.note.isEmpty == false {
                 Text(entry.note)
@@ -154,9 +163,15 @@ struct JournalView: View {
                     .lineLimit(1)
             }
 
-            HStack(spacing: 8) {
-                ratingChip("Pain", value: entry.painLevel, tone: .forPain(entry.painLevel))
-                ratingChip("Mobility", value: entry.mobility, tone: .forMobility(entry.mobility))
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    ratingChip("Pain", value: entry.painLevel, tone: .forPain(entry.painLevel))
+                    ratingChip("Mobility", value: entry.mobility, tone: .forMobility(entry.mobility))
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    ratingChip("Pain", value: entry.painLevel, tone: .forPain(entry.painLevel))
+                    ratingChip("Mobility", value: entry.mobility, tone: .forMobility(entry.mobility))
+                }
             }
         }
     }
