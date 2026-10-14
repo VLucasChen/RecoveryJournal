@@ -105,3 +105,59 @@ final class SpeechTranscriber {
         }
     }
 }
+
+enum DictationStatus {
+    case notAskedYet
+    case on
+    case microphoneOff
+    case speechRecognitionOff
+    case unavailable
+
+    static func current() -> DictationStatus {
+        let speech = SFSpeechRecognizer.authorizationStatus()
+        let microphone = AVAudioApplication.shared.recordPermission
+
+        if speech == .denied || speech == .restricted {
+            return .speechRecognitionOff
+        }
+        if microphone == .denied {
+            return .microphoneOff
+        }
+        if speech == .notDetermined || microphone == .undetermined {
+            return .notAskedYet
+        }
+        if SFSpeechRecognizer()?.supportsOnDeviceRecognition != true {
+            return .unavailable
+        }
+        return .on
+    }
+
+    var title: String {
+        switch self {
+        case .notAskedYet: "Not set up yet"
+        case .on: "On"
+        case .microphoneOff: "Microphone off"
+        case .speechRecognitionOff: "Speech recognition off"
+        case .unavailable: "Unavailable"
+        }
+    }
+
+    var explanation: String {
+        switch self {
+        case .notAskedYet:
+            "You'll be asked for the microphone and speech recognition the first time you tap Dictate in an entry."
+        case .on:
+            "Speech is turned into text on this phone and is not recorded. To switch dictation off, open iOS Settings, then Apps, then RecoveryJournal, and turn off Microphone or Speech Recognition."
+        case .microphoneOff:
+            "Microphone access is off, so entries are typed. To dictate, open iOS Settings, then Apps, then RecoveryJournal, and turn Microphone on."
+        case .speechRecognitionOff:
+            "Speech recognition is off, so entries are typed. To dictate, open iOS Settings, then Apps, then RecoveryJournal, and turn Speech Recognition on."
+        case .unavailable:
+            "This phone cannot turn speech into text by itself, so dictation stays off and entries are typed."
+        }
+    }
+
+    var canChangeInSettings: Bool {
+        self == .on || self == .microphoneOff || self == .speechRecognitionOff
+    }
+}

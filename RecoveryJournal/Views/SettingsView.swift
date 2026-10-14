@@ -8,10 +8,12 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @Query private var entries: [RecoveryEntry]
     @Query private var summaries: [RecoverySummary]
 
     @State private var isConfirmingDelete = false
+    @State private var dictationStatus = DictationStatus.current()
 
     var body: some View {
         List {
@@ -22,6 +24,18 @@ struct SettingsView: View {
                 Text("Your data")
             } footer: {
                 Text("Your entries and summaries are stored only on this phone, and there is no account. Nothing leaves the phone unless you share or export it yourself, or make a summary, which sends the chosen days' descriptions and ratings to Google Gemini to write it.")
+            }
+
+            Section {
+                LabeledContent("Dictation", value: dictationStatus.title)
+
+                if dictationStatus.canChangeInSettings, let settingsURL = URL(string: UIApplication.openSettingsURLString) {
+                    Link("Open iOS Settings", destination: settingsURL)
+                }
+            } header: {
+                Text("Voice input")
+            } footer: {
+                Text(dictationStatus.explanation)
             }
 
             Section {
@@ -46,6 +60,14 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Settings")
+        .onAppear {
+            dictationStatus = DictationStatus.current()
+        }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active {
+                dictationStatus = DictationStatus.current()
+            }
+        }
         .confirmationDialog(
             "Delete everything?",
             isPresented: $isConfirmingDelete,
