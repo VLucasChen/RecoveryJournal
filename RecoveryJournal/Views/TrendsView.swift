@@ -84,7 +84,7 @@ struct TrendsView: View {
                     series: .value("Segment", segment.id.uuidString)
                 )
                 .foregroundStyle(by: .value("Measure", segment.measure))
-                .lineStyle(StrokeStyle(lineWidth: 2, dash: segment.skipsDays ? [5, 4] : []))
+                .lineStyle(StrokeStyle(lineWidth: lineWidth(for: segment), dash: segment.skipsDays ? [5, 4] : []))
 
                 LineMark(
                     x: .value("Day", segment.endDay),
@@ -92,21 +92,23 @@ struct TrendsView: View {
                     series: .value("Segment", segment.id.uuidString)
                 )
                 .foregroundStyle(by: .value("Measure", segment.measure))
-                .lineStyle(StrokeStyle(lineWidth: 2, dash: segment.skipsDays ? [5, 4] : []))
+                .lineStyle(StrokeStyle(lineWidth: lineWidth(for: segment), dash: segment.skipsDays ? [5, 4] : []))
             }
 
             ForEach(entriesInRange) { entry in
                 PointMark(
                     x: .value("Day", startOfDay(entry.date)),
-                    y: .value("Score", entry.painLevel)
-                )
-                .foregroundStyle(by: .value("Measure", "Pain"))
-
-                PointMark(
-                    x: .value("Day", startOfDay(entry.date)),
                     y: .value("Score", entry.mobility)
                 )
                 .foregroundStyle(by: .value("Measure", "Mobility"))
+                .symbolSize(120)
+
+                PointMark(
+                    x: .value("Day", startOfDay(entry.date)),
+                    y: .value("Score", entry.painLevel)
+                )
+                .foregroundStyle(by: .value("Measure", "Pain"))
+                .symbolSize(40)
             }
         }
         .chartForegroundStyleScale(["Pain": Color.red, "Mobility": Color.green])
@@ -185,9 +187,10 @@ struct TrendsView: View {
     }
 
     private var segments: [ChartSegment] {
-        var result: [ChartSegment] = []
+        var mobilityLines: [ChartSegment] = []
+        var painLines: [ChartSegment] = []
         if entriesInRange.count < 2 {
-            return result
+            return []
         }
 
         for index in 1..<entriesInRange.count {
@@ -197,20 +200,27 @@ struct TrendsView: View {
             let endDay = startOfDay(after.date)
             let daysApart = Calendar.current.dateComponents([.day], from: startDay, to: endDay).day ?? 1
 
-            result.append(ChartSegment(
-                measure: "Pain",
-                startDay: startDay, startScore: before.painLevel,
-                endDay: endDay, endScore: after.painLevel,
-                skipsDays: daysApart > 1
-            ))
-            result.append(ChartSegment(
+            mobilityLines.append(ChartSegment(
                 measure: "Mobility",
                 startDay: startDay, startScore: before.mobility,
                 endDay: endDay, endScore: after.mobility,
                 skipsDays: daysApart > 1
             ))
+            painLines.append(ChartSegment(
+                measure: "Pain",
+                startDay: startDay, startScore: before.painLevel,
+                endDay: endDay, endScore: after.painLevel,
+                skipsDays: daysApart > 1
+            ))
         }
-        return result
+        return mobilityLines + painLines
+    }
+
+    private func lineWidth(for segment: ChartSegment) -> CGFloat {
+        if segment.measure == "Mobility" {
+            return 6
+        }
+        return 2
     }
 
     private var hasSkippedDays: Bool {
