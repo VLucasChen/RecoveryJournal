@@ -11,6 +11,8 @@ struct EntryDetailView: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
+    @Query(sort: \ROMMeasurement.date) private var measurements: [ROMMeasurement]
+
     @State private var isShowingEditForm = false
 
     var body: some View {
@@ -39,6 +41,17 @@ struct EntryDetailView: View {
                         }
                     }
                 }
+
+                if measurementsThatDay.isEmpty == false {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Shoulder movement measured this day")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        ForEach(measurementsThatDay) { measurement in
+                            measurementCard(measurement)
+                        }
+                    }
+                }
             }
             .padding()
         }
@@ -55,6 +68,32 @@ struct EntryDetailView: View {
         .sheet(isPresented: $isShowingEditForm) {
             EntryFormView(existingEntry: entry)
         }
+    }
+
+    private var measurementsThatDay: [ROMMeasurement] {
+        measurements.filter { measurement in
+            Calendar.current.isDate(measurement.date, inSameDayAs: entry.date)
+        }
+    }
+
+    private func measurementCard(_ measurement: ROMMeasurement) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label("\(measurement.side.title) shoulder", systemImage: "figure.arms.open")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            Text(measurement.peakText)
+                .font(.largeTitle)
+                .fontWeight(.semibold)
+                .foregroundStyle(Color.accentColor)
+
+            Text(measurement.repetitionsText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
     }
 
     private var painCard: some View {
@@ -126,7 +165,7 @@ struct EntryDetailView: View {
 
 #Preview {
     let container = try! ModelContainer(
-        for: RecoveryEntry.self,
+        for: RecoveryEntry.self, RecoverySummary.self, ROMMeasurement.self,
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)
     )
     let entry = RecoveryEntry(

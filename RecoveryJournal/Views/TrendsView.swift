@@ -9,10 +9,12 @@ import SwiftUI
 
 struct TrendsView: View {
     @Query(sort: \RecoveryEntry.date) private var entries: [RecoveryEntry]
+    @Query(sort: \ROMMeasurement.date) private var measurements: [ROMMeasurement]
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var range = TrendRange.week
+    @State private var isMeasuring = false
 
     var body: some View {
         NavigationStack {
@@ -40,12 +42,154 @@ struct TrendsView: View {
                     }
 
                     statCard("Days recorded", value: "\(entriesInRange.count)", icon: "calendar", color: .accentColor)
+
+                    measurementCard
                 }
                 .padding()
             }
             .background(Theme.background)
             .navigationTitle("Trends")
+            .fullScreenCover(isPresented: $isMeasuring) {
+                MeasureView()
+            }
         }
+    }
+
+    private var measurementCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Shoulder movement", systemImage: "figure.arms.open")
+                .font(.headline)
+
+            if let latest = measurementDays.last {
+                Text("Highest reading on \(dayText(latest.date)): \(Int(latest.peak.rounded()))° with your \(latest.side.title.lowercased()) shoulder.")
+                    .font(.subheadline)
+
+                if measurementDays.count >= 2 {
+                    measurementChart
+                    Text("Each point is the highest reading that day. The bar behind it shows the range across that day's repetitions.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text("Measure again on another day and the change will be charted here.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            } else if measurements.isEmpty {
+                Text("Measure how far you can raise your arm out to the side, using the front camera. Nothing is filmed or saved, only the angle.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("No measurements in the \(range.title.lowercased()). Choose All to see earlier ones.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+
+            Button {
+                isMeasuring = true
+            } label: {
+                Label("Measure now", systemImage: "camera.viewfinder")
+            }
+            .buttonStyle(.borderedProminent)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    private var measurementChart: some View {
+        Chart {
+            ForEach(measurementDays) { day in
+                RuleMark(
+                    x: .value("Day", day.date),
+                    yStart: .value("Lowest repetition", day.lowest),
+                    yEnd: .value("Highest repetition", day.peak)
+                )
+                .lineStyle(StrokeStyle(lineWidth: 10, lineCap: .round))
+                .foregroundStyle(by: .value("Shoulder", day.side.title + " shoulder"))
+                .opacity(0.25)
+
+                LineMark(
+                    x: .value("Day", day.date),
+                    y: .value("Degrees", day.peak),
+                    series: .value("Side", day.side.rawValue)
+                )
+                .foregroundStyle(by: .value("Shoulder", day.side.title + " shoulder"))
+
+                PointMark(
+                    x: .value("Day", day.date),
+                    y: .value("Degrees", day.peak)
+                )
+                .foregroundStyle(by: .value("Shoulder", day.side.title + " shoulder"))
+                .symbolSize(60)
+            }
+        }
+        .chartForegroundStyleScale(["Left shoulder": Color.purple, "Right shoulder": Color.accentColor])
+        .chartYScale(domain: 0...180)
+        .chartYAxis {
+            AxisMarks(position: .leading, values: [0, 90, 180]) { value in
+                AxisGridLine()
+                AxisValueLabel {
+                    if let degrees = value.as(Int.self) {
+                        Text("\(degrees)°")
+                    }
+                }
+            }
+        }
+        .chartXScale(domain: firstChartDay...lastChartDay)
+        .chartXAxis {
+            AxisMarks(values: labels(for: uniqueDays(measurementDays.map { day in day.date }))) { value in
+                AxisGridLine()
+                AxisValueLabel(anchor: .top) {
+                    if let date = value.as(Date.self) {
+                        Text(axisLabel(date))
+                    }
+                }
+            }
+        }
+        .frame(height: dynamicTypeSize.isAccessibilitySize ? 280 : 200)
+    }
+
+    private var measurementDays: [MeasurementDay] {
+        var best: [MeasurementDay] = []
+
+        for measurement in measurements {
+            if let earliest = range.earliestDate, measurement.date < earliest {
+                continue
+            }
+            let day = startOfDay(measurement.date)
+            let reading = MeasurementDay(date: day, side: measurement.side, peak: measurement.peakAngle, lowest: measurement.lowestValidPeak)
+
+            let index = best.firstIndex { other in
+                other.date == day && other.side == measurement.side
+            }
+            if let index {
+                if measurement.peakAngle > best[index].peak {
+                    best[index] = reading
+                }
+            } else {
+                best.append(reading)
+            }
+        }
+
+        return best.sorted { first, second in first.date < second.date }
+    }
+
+    private var timelineDays: [Date] {
+        uniqueDays(recordedDays + measurementDays.map { day in day.date })
+    }
+
+    private func uniqueDays(_ days: [Date]) -> [Date] {
+        var result: [Date] = []
+        for day in days.sorted() where result.contains(day) == false {
+            result.append(day)
+        }
+        return result
+    }
+
+    private func dayText(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "EEEE d MMMM"
+        return formatter.string(from: date)
     }
 
     private var chartCard: some View {
@@ -127,7 +271,7 @@ struct TrendsView: View {
         }
         .chartXScale(domain: firstChartDay...lastChartDay)
         .chartXAxis {
-            AxisMarks(values: labelledDays) { value in
+            AxisMarks(values: labels(for: recordedDays)) { value in
                 AxisGridLine()
                 AxisValueLabel(anchor: .top) {
                     if let date = value.as(Date.self) {
@@ -201,7 +345,7 @@ struct TrendsView: View {
     }
 
     private var spansMoreThanAMonth: Bool {
-        guard let first = recordedDays.first, let last = recordedDays.last else {
+        guard let first = timelineDays.first, let last = timelineDays.last else {
             return false
         }
         let days = Calendar.current.dateComponents([.day], from: first, to: last).day ?? 0
@@ -251,8 +395,8 @@ struct TrendsView: View {
         }
     }
 
-    private var labelledDays: [Date] {
-        guard let first = recordedDays.first, let last = recordedDays.last else {
+    private func labels(for days: [Date]) -> [Date] {
+        guard let first = days.first, let last = days.last else {
             return []
         }
 
@@ -263,7 +407,7 @@ struct TrendsView: View {
         let smallestGap = last.timeIntervalSince(first) / Double(maximumLabels - 1)
 
         var result = [first]
-        for day in recordedDays {
+        for day in days {
             if let previous = result.last, day.timeIntervalSince(previous) >= smallestGap {
                 result.append(day)
             }
@@ -279,7 +423,7 @@ struct TrendsView: View {
     }
 
     private var edgeSpace: TimeInterval {
-        guard let first = recordedDays.first, let last = recordedDays.last else {
+        guard let first = timelineDays.first, let last = timelineDays.last else {
             return 0
         }
         let halfADay: TimeInterval = 12 * 60 * 60
@@ -287,12 +431,12 @@ struct TrendsView: View {
     }
 
     private var firstChartDay: Date {
-        let first = recordedDays.first ?? Date()
+        let first = timelineDays.first ?? Date()
         return first.addingTimeInterval(-edgeSpace)
     }
 
     private var lastChartDay: Date {
-        let last = recordedDays.last ?? Date()
+        let last = timelineDays.last ?? Date()
         return last.addingTimeInterval(edgeSpace)
     }
 
@@ -338,6 +482,15 @@ struct TrendsView: View {
     }
 }
 
+struct MeasurementDay: Identifiable {
+    let date: Date
+    let side: ShoulderSide
+    let peak: Double
+    let lowest: Double
+
+    var id: String { "\(date.timeIntervalSince1970)-\(side.rawValue)" }
+}
+
 struct ChartSegment: Identifiable {
     let id = UUID()
     let measure: String
@@ -380,7 +533,7 @@ enum TrendRange: CaseIterable, Identifiable {
 
 #Preview("With data") {
     let container = try! ModelContainer(
-        for: RecoveryEntry.self,
+        for: RecoveryEntry.self, RecoverySummary.self, ROMMeasurement.self,
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)
     )
 
@@ -396,5 +549,5 @@ enum TrendRange: CaseIterable, Identifiable {
 
 #Preview("Empty") {
     TrendsView()
-        .modelContainer(for: RecoveryEntry.self, inMemory: true)
+        .modelContainer(for: [RecoveryEntry.self, RecoverySummary.self, ROMMeasurement.self], inMemory: true)
 }
