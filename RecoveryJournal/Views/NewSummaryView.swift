@@ -55,6 +55,8 @@ struct NewSummaryView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Theme.background)
             .navigationTitle("New summary")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -15,8 +15,10 @@ struct SummaryDetailView: View {
 
     var body: some View {
         List {
-            Section("Overview") {
+            Section {
                 Text(summary.overview)
+            } header: {
+                Label("Overview", systemImage: "sparkles")
             }
 
             ForEach(summary.points) { point in
@@ -49,6 +51,8 @@ struct SummaryDetailView: View {
                 Text("Written by AI from your entries. Tap a point to see the days it came from, with the words it is based on highlighted, so you can check it against what you wrote. Talk to your clinician about anything important.")
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Theme.background)
         .navigationTitle(summary.periodText)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

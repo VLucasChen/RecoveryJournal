@@ -105,6 +105,8 @@ struct EntryFormView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Theme.background)
             .navigationTitle(isEditing ? "Edit entry" : "New entry")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

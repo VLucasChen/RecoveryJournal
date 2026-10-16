@@ -39,11 +39,11 @@ struct TrendsView: View {
                         }
                     }
 
-                    statCard("Days recorded", value: "\(entriesInRange.count)")
+                    statCard("Days recorded", value: "\(entriesInRange.count)", icon: "calendar", color: .accentColor)
                 }
                 .padding()
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Theme.background)
             .navigationTitle("Trends")
         }
     }
@@ -140,18 +140,18 @@ struct TrendsView: View {
     }
 
     private var averagePainCard: some View {
-        statCard("Average pain", value: averageText(of: entriesInRange.map { entry in entry.painLevel }))
+        statCard("Average pain", value: averageText(of: entriesInRange.map { entry in entry.painLevel }), icon: Theme.painIcon, color: .red)
     }
 
     private var averageMobilityCard: some View {
-        statCard("Average mobility", value: averageText(of: entriesInRange.map { entry in entry.mobility }))
+        statCard("Average mobility", value: averageText(of: entriesInRange.map { entry in entry.mobility }), icon: Theme.mobilityIcon, color: .green)
     }
 
     private func emptyMessage(_ title: String, detail: String) -> some View {
         VStack(spacing: 8) {
             Image(systemName: "chart.xyaxis.line")
                 .font(.largeTitle)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.accentColor)
 
             Text(title)
                 .font(.headline)
@@ -165,11 +165,16 @@ struct TrendsView: View {
         .padding(.vertical, 40)
     }
 
-    private func statCard(_ label: String, value: String) -> some View {
+    private func statCard(_ label: String, value: String, icon: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            Label {
+                Text(label)
+                    .foregroundStyle(.secondary)
+            } icon: {
+                Image(systemName: icon)
+                    .foregroundStyle(color)
+            }
+            .font(.subheadline)
 
             Text(value)
                 .font(.largeTitle)

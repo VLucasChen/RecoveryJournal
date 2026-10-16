@@ -42,7 +42,7 @@ struct EntryDetailView: View {
             }
             .padding()
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Theme.background)
         .navigationTitle(entry.formattedDate)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -61,6 +61,7 @@ struct EntryDetailView: View {
         ratingCard(
             "Pain level",
             value: entry.painLevel,
+            icon: Theme.painIcon,
             tone: .forPain(entry.painLevel),
             meaning: "0 is no pain, 10 is the worst"
         )
@@ -70,6 +71,7 @@ struct EntryDetailView: View {
         ratingCard(
             "Mobility",
             value: entry.mobility,
+            icon: Theme.mobilityIcon,
             tone: .forMobility(entry.mobility),
             meaning: "0 is unable to move, 10 is normal"
         )
@@ -92,11 +94,12 @@ struct EntryDetailView: View {
     private func ratingCard(
         _ label: String,
         value: Int,
+        icon: String,
         tone: RatingTone,
         meaning: String
     ) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label)
+            Label(label, systemImage: icon)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 

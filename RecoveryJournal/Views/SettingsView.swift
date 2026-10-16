@@ -18,8 +18,16 @@ struct SettingsView: View {
     var body: some View {
         List {
             Section {
-                LabeledContent("Entries recorded", value: "\(entries.count)")
-                LabeledContent("Summaries saved", value: "\(summaries.count)")
+                LabeledContent {
+                    Text("\(entries.count)")
+                } label: {
+                    Label("Entries recorded", systemImage: "book.pages")
+                }
+                LabeledContent {
+                    Text("\(summaries.count)")
+                } label: {
+                    Label("Summaries saved", systemImage: "doc.text")
+                }
             } header: {
                 Text("Your data")
             } footer: {
@@ -27,7 +35,11 @@ struct SettingsView: View {
             }
 
             Section {
-                LabeledContent("Dictation", value: dictationStatus.title)
+                LabeledContent {
+                    Text(dictationStatus.title)
+                } label: {
+                    Label("Dictation", systemImage: "mic")
+                }
 
                 if dictationStatus.canChangeInSettings, let settingsURL = URL(string: UIApplication.openSettingsURLString) {
                     Link("Open iOS Settings", destination: settingsURL)
@@ -59,6 +71,8 @@ struct SettingsView: View {
                 Text("This removes every entry and summary from this phone. It cannot be undone.")
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Theme.background)
         .navigationTitle("Settings")
         .onAppear {
             dictationStatus = DictationStatus.current()

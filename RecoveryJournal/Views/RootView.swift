@@ -18,6 +18,7 @@ struct RootView: View {
             TrendsView()
                 .tabItem { Label("Trends", systemImage: "chart.xyaxis.line") }
         }
+        .fontDesign(.rounded)
     }
 }
 
