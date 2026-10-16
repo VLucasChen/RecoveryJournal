@@ -14,6 +14,7 @@ final class RecoverySummary {
     var periodEnd: Date
     var overview: String
     var points: [SummaryPoint]
+    var wasAutomatic: Bool = false
 
     init(
         id: UUID = UUID(),
@@ -21,7 +22,8 @@ final class RecoverySummary {
         periodStart: Date,
         periodEnd: Date,
         overview: String,
-        points: [SummaryPoint]
+        points: [SummaryPoint],
+        wasAutomatic: Bool = false
     ) {
         self.id = id
         self.createdAt = createdAt
@@ -29,6 +31,7 @@ final class RecoverySummary {
         self.periodEnd = periodEnd
         self.overview = overview
         self.points = points
+        self.wasAutomatic = wasAutomatic
     }
 
     static func entries(_ entries: [RecoveryEntry], from start: Date, to end: Date) -> [RecoveryEntry] {

@@ -12,8 +12,12 @@ struct SettingsView: View {
     @Query private var entries: [RecoveryEntry]
     @Query private var summaries: [RecoverySummary]
 
+    @AppStorage("summarySchedule") private var schedule = SummarySchedule.off
+    @AppStorage("remindersEnabled") private var remindersEnabled = false
+
     @State private var isConfirmingDelete = false
     @State private var dictationStatus = DictationStatus.current()
+    @State private var notificationsBlocked = false
 
     var body: some View {
         List {
@@ -31,7 +35,35 @@ struct SettingsView: View {
             } header: {
                 Text("Your data")
             } footer: {
-                Text("Your entries and summaries are stored only on this phone, and there is no account. Nothing leaves the phone unless you share or export it yourself, or make a summary, which sends the chosen days' descriptions and ratings to Google Gemini to write it.")
+                Text("Your entries and summaries are stored only on this phone, and there is no account. Nothing leaves the phone unless you share or export it yourself, or a summary is made, which sends that period's descriptions and ratings to Google Gemini to write it.")
+            }
+
+            Section {
+                Picker(selection: $schedule) {
+                    ForEach(SummarySchedule.allCases) { option in
+                        Text(option.title).tag(option)
+                    }
+                } label: {
+                    Label("Make a summary", systemImage: "sparkles")
+                }
+            } header: {
+                Text("Summaries")
+            } footer: {
+                Text(scheduleExplanation)
+            }
+
+            Section {
+                Toggle(isOn: $remindersEnabled) {
+                    Label("Remind me if I miss two days", systemImage: "bell")
+                }
+
+                if notificationsBlocked, let settingsURL = URL(string: UIApplication.openSettingsURLString) {
+                    Link("Open iOS Settings", destination: settingsURL)
+                }
+            } header: {
+                Text("Reminders")
+            } footer: {
+                Text(reminderExplanation)
             }
 
             Section {
@@ -77,6 +109,11 @@ struct SettingsView: View {
         .onAppear {
             dictationStatus = DictationStatus.current()
         }
+        .onChange(of: remindersEnabled) {
+            Task {
+                await reminderSwitched()
+            }
+        }
         .onChange(of: scenePhase) {
             if scenePhase == .active {
                 dictationStatus = DictationStatus.current()
@@ -94,6 +131,48 @@ struct SettingsView: View {
         } message: {
             Text("\(entries.count) entries and \(summaries.count) summaries will be permanently removed from this phone.")
         }
+    }
+
+    private var scheduleExplanation: String {
+        if schedule == .off {
+            return "Summaries are only made when you ask for one in the Summaries tab."
+        }
+
+        var text = "When you open the app after a full \(schedule == .weekly ? "week" : "month") since the last summary, one is made for you. It needs at least \(SummaryMaker.minimumEntriesForAutomatic) entries in that time."
+        if let due = schedule.nextDueDate(entries: entries, summaries: summaries) {
+            let formatter = DateFormatter()
+            formatter.dateFormat = "EEEE d MMMM"
+            text += " The next one is due from \(formatter.string(from: due))."
+        }
+        return text
+    }
+
+    private var reminderExplanation: String {
+        if notificationsBlocked {
+            return "Notifications are turned off for this app. To get reminders, open iOS Settings, then Apps, then RecoveryJournal, then Notifications, and allow them."
+        }
+        if remindersEnabled == false {
+            return "Get one gentle reminder when two days pass without an entry. Nothing else is ever sent."
+        }
+
+        var text = "You'll get one reminder when two days pass without an entry, at about \(ReminderScheduler.usualHour(from: entries)):00, the time you usually record."
+        if let date = ReminderScheduler.reminderDate(for: entries) {
+            let formatter = DateFormatter()
+            formatter.dateFormat = "EEEE d MMMM 'at' HH:mm"
+            text += " If nothing is recorded before then, it will arrive on \(formatter.string(from: date))."
+        }
+        return text
+    }
+
+    private func reminderSwitched() async {
+        if remindersEnabled {
+            let allowed = await ReminderScheduler.requestPermission()
+            notificationsBlocked = allowed == false
+            if allowed == false {
+                remindersEnabled = false
+            }
+        }
+        await ReminderScheduler.reschedule(entries: entries, enabled: remindersEnabled)
     }
 
     private func deleteAllEntries() {

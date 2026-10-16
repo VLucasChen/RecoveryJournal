@@ -11,7 +11,8 @@ struct SummariesView: View {
     @Query(sort: \RecoverySummary.createdAt, order: .reverse) private var summaries: [RecoverySummary]
     @Query(sort: \RecoveryEntry.date) private var entries: [RecoveryEntry]
 
-    @State private var isMaking = false
+    let maker: SummaryMaker
+
     @State private var isChoosingPeriod = false
     @State private var isShowingNothingYet = false
     @State private var isShowingError = false
@@ -38,7 +39,7 @@ struct SummariesView: View {
                             }
                         } label: {
                             HStack(spacing: 8) {
-                                if isMaking {
+                                if maker.isMaking {
                                     ProgressView()
                                     Text("Writing your summary...")
                                 } else {
@@ -54,13 +55,16 @@ struct SummariesView: View {
                             .background(Color.white, in: RoundedRectangle(cornerRadius: 10))
                         }
                         .buttonStyle(.borderless)
-                        .disabled(isMaking)
+                        .disabled(maker.isMaking)
                     }
                     .foregroundStyle(.white)
                     .padding(.vertical, 8)
                     .listRowBackground(Theme.brandGradient)
                 } footer: {
-                    if entries.isEmpty {
+                    if let problem = maker.automaticProblem {
+                        Text(problem)
+                            .foregroundStyle(.orange)
+                    } else if entries.isEmpty {
                         Text("Record some entries first, then choose which days to summarise.")
                     } else {
                         Text("Choose which days to summarise. The summary is written by Google Gemini and saved on this phone.")
@@ -115,6 +119,15 @@ struct SummariesView: View {
                 Text(summary.periodText)
                     .font(.headline)
 
+                if summary.wasAutomatic {
+                    HStack(spacing: 4) {
+                        Image(systemName: "clock.arrow.circlepath")
+                        Text("Made automatically")
+                    }
+                    .font(.caption)
+                    .foregroundStyle(Color.accentColor)
+                }
+
                 Text(summary.overview)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -124,44 +137,12 @@ struct SummariesView: View {
     }
 
     private func makeSummary(from start: Date, to end: Date) async {
-        let sentEntries = RecoverySummary.entries(entries, from: start, to: end)
-        if sentEntries.isEmpty {
-            return
-        }
-
-        isMaking = true
         do {
-            let response = try await SummaryService().summarise(sentEntries, from: start, to: end)
-            let summary = RecoverySummary(
-                periodStart: Calendar.current.startOfDay(for: start),
-                periodEnd: Calendar.current.startOfDay(for: end),
-                overview: response.overview,
-                points: makePoints(from: response, sentEntries: sentEntries)
-            )
-            modelContext.insert(summary)
+            try await maker.make(from: start, to: end, entries: entries, automatically: false, in: modelContext)
         } catch {
             errorMessage = error.localizedDescription
             isShowingError = true
         }
-        isMaking = false
-    }
-
-    private func makePoints(from response: SummaryResponse, sentEntries: [RecoveryEntry]) -> [SummaryPoint] {
-        var points: [SummaryPoint] = []
-
-        for point in response.points {
-            var sources: [SummarySource] = []
-            for source in point.sources {
-                let matchingEntry = sentEntries.first { entry in
-                    entry.id.uuidString == source.entryId
-                }
-                if let matchingEntry {
-                    sources.append(SummarySource(entryID: matchingEntry.id, entryDate: matchingEntry.date, quote: source.quote))
-                }
-            }
-            points.append(SummaryPoint(text: point.text, sources: sources))
-        }
-        return points
     }
 
     private func deleteSummaries(at offsets: IndexSet) {
@@ -172,6 +153,6 @@ struct SummariesView: View {
 }
 
 #Preview {
-    SummariesView()
+    SummariesView(maker: SummaryMaker())
         .modelContainer(for: [RecoveryEntry.self, RecoverySummary.self], inMemory: true)
 }
