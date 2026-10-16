@@ -268,7 +268,7 @@ struct JournalView: View {
 
 #Preview("With entries") {
     let container = try! ModelContainer(
-        for: RecoveryEntry.self, RecoverySummary.self,
+        for: RecoveryEntry.self, RecoverySummary.self, ROMMeasurement.self,
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)
     )
 
@@ -285,5 +285,5 @@ struct JournalView: View {
 
 #Preview("Empty") {
     JournalView()
-        .modelContainer(for: [RecoveryEntry.self, RecoverySummary.self], inMemory: true)
+        .modelContainer(for: [RecoveryEntry.self, RecoverySummary.self, ROMMeasurement.self], inMemory: true)
 }

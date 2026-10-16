@@ -12,6 +12,6 @@ struct RecoveryJournalApp: App {
         WindowGroup {
             RootView()
         }
-        .modelContainer(for: [RecoveryEntry.self, RecoverySummary.self])
+        .modelContainer(for: [RecoveryEntry.self, RecoverySummary.self, ROMMeasurement.self])
     }
 }
