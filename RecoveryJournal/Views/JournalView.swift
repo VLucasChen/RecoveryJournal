@@ -28,9 +28,15 @@ struct JournalView: View {
                         Button("New entry") {
                             startNewEntry()
                         }
+                        .buttonStyle(.borderedProminent)
                     }
                 } else {
                     List {
+                        Section {
+                            weekProgressCard
+                        }
+                        .listRowBackground(Theme.brandGradient)
+
                         ForEach(weeks) { week in
                             Section {
                                 ForEach(week.entries) { entry in
@@ -58,8 +64,10 @@ struct JournalView: View {
                             }
                         }
                     }
+                    .scrollContentBackground(.hidden)
                 }
             }
+            .background(Theme.background)
             .navigationTitle("Journal")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -148,6 +156,68 @@ struct JournalView: View {
         return calendar.date(byAdding: .day, value: -1, to: Date()) ?? Date()
     }
 
+    private var thisWeek: JournalWeek {
+        let start = JournalWeek.startOfWeek(for: Date())
+        let thisWeeksEntries = entries.filter { entry in
+            JournalWeek.startOfWeek(for: entry.date) == start
+        }
+        return JournalWeek(start: start, entries: thisWeeksEntries)
+    }
+
+    private var weekProgress: Double {
+        Double(thisWeek.recordedDays) / Double(max(thisWeek.daysSoFar, 1))
+    }
+
+    private var weekProgressCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 16) {
+                ZStack {
+                    Circle()
+                        .stroke(Color.white.opacity(0.3), lineWidth: 8)
+                    Circle()
+                        .trim(from: 0, to: weekProgress)
+                        .stroke(Color.white, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                    Text("\(thisWeek.recordedDays)/\(thisWeek.daysSoFar)")
+                        .font(.headline)
+                        .minimumScaleFactor(0.5)
+                        .padding(8)
+                }
+                .frame(width: 68, height: 68)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("This week")
+                        .font(.title3)
+                        .fontWeight(.semibold)
+                    Text("\(thisWeek.recordedDays) of \(thisWeek.daysSoFar) days recorded")
+                        .font(.subheadline)
+                    if todaysEntry != nil {
+                        Label("Today is recorded", systemImage: "checkmark.circle.fill")
+                            .font(.caption)
+                    }
+                }
+            }
+            .accessibilityElement(children: .combine)
+
+            if todaysEntry == nil {
+                Button {
+                    startNewEntry()
+                } label: {
+                    Label("Record today", systemImage: "square.and.pencil")
+                        .font(.subheadline)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Color("BrandEnd"))
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(Color.white, in: RoundedRectangle(cornerRadius: 10))
+                }
+                .buttonStyle(.borderless)
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(.vertical, 8)
+    }
+
     private func entryRow(_ entry: RecoveryEntry) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             ViewThatFits(in: .horizontal) {
@@ -165,20 +235,24 @@ struct JournalView: View {
 
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) {
-                    ratingChip("Pain", value: entry.painLevel, tone: .forPain(entry.painLevel))
-                    ratingChip("Mobility", value: entry.mobility, tone: .forMobility(entry.mobility))
+                    ratingChip("Pain", value: entry.painLevel, icon: Theme.painIcon, tone: .forPain(entry.painLevel))
+                    ratingChip("Mobility", value: entry.mobility, icon: Theme.mobilityIcon, tone: .forMobility(entry.mobility))
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    ratingChip("Pain", value: entry.painLevel, tone: .forPain(entry.painLevel))
-                    ratingChip("Mobility", value: entry.mobility, tone: .forMobility(entry.mobility))
+                    ratingChip("Pain", value: entry.painLevel, icon: Theme.painIcon, tone: .forPain(entry.painLevel))
+                    ratingChip("Mobility", value: entry.mobility, icon: Theme.mobilityIcon, tone: .forMobility(entry.mobility))
                 }
             }
         }
     }
 
-    private func ratingChip(_ label: String, value: Int, tone: RatingTone) -> some View {
-        Text("\(label) \(value)")
+    private func ratingChip(_ label: String, value: Int, icon: String, tone: RatingTone) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: icon)
+            Text("\(label) \(value)")
+        }
             .font(.caption)
+            .fontWeight(.medium)
             .foregroundStyle(tone.color)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)

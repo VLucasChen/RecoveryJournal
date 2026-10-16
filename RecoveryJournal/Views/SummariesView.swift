@@ -21,23 +21,44 @@ struct SummariesView: View {
         NavigationStack {
             List {
                 Section {
-                    Button {
-                        if entries.isEmpty {
-                            isShowingNothingYet = true
-                        } else {
-                            isChoosingPeriod = true
-                        }
-                    } label: {
-                        if isMaking {
-                            HStack(spacing: 12) {
-                                ProgressView()
-                                Text("Writing your summary...")
+                    VStack(alignment: .leading, spacing: 12) {
+                        Image(systemName: "sparkles")
+                            .font(.title)
+                        Text("Summaries for your clinician")
+                            .font(.title3)
+                            .fontWeight(.semibold)
+                        Text("Pick the days, and AI writes a short summary with every point linked back to what you wrote.")
+                            .font(.subheadline)
+
+                        Button {
+                            if entries.isEmpty {
+                                isShowingNothingYet = true
+                            } else {
+                                isChoosingPeriod = true
                             }
-                        } else {
-                            Label("New summary", systemImage: "sparkles")
+                        } label: {
+                            HStack(spacing: 8) {
+                                if isMaking {
+                                    ProgressView()
+                                    Text("Writing your summary...")
+                                } else {
+                                    Image(systemName: "plus")
+                                    Text("New summary")
+                                }
+                            }
+                            .font(.subheadline)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(Color("BrandEnd"))
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(Color.white, in: RoundedRectangle(cornerRadius: 10))
                         }
+                        .buttonStyle(.borderless)
+                        .disabled(isMaking)
                     }
-                    .disabled(isMaking)
+                    .foregroundStyle(.white)
+                    .padding(.vertical, 8)
+                    .listRowBackground(Theme.brandGradient)
                 } footer: {
                     if entries.isEmpty {
                         Text("Record some entries first, then choose which days to summarise.")
@@ -59,6 +80,8 @@ struct SummariesView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Theme.background)
             .navigationTitle("Summaries")
             .sheet(isPresented: $isChoosingPeriod) {
                 NewSummaryView { start, end in
@@ -81,14 +104,22 @@ struct SummariesView: View {
     }
 
     private func summaryRow(_ summary: RecoverySummary) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(summary.periodText)
-                .font(.headline)
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "doc.text.fill")
+                .font(.title3)
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 40, height: 40)
+                .background(Color.accentColor.opacity(0.15), in: RoundedRectangle(cornerRadius: 10))
 
-            Text(summary.overview)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .lineLimit(2)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(summary.periodText)
+                    .font(.headline)
+
+                Text(summary.overview)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
         }
     }
 
