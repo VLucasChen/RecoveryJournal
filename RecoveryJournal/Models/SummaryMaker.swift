@@ -33,7 +33,8 @@ final class SummaryMaker {
             isMaking = false
         }
 
-        let response = try await SummaryService().summarise(sentEntries, from: start, to: end)
+        let measurements = (try? context.fetch(FetchDescriptor<ROMMeasurement>())) ?? []
+        let response = try await SummaryService().summarise(sentEntries, measurements: measurements, from: start, to: end)
         let summary = RecoverySummary(
             periodStart: Calendar.current.startOfDay(for: start),
             periodEnd: Calendar.current.startOfDay(for: end),

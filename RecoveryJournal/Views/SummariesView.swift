@@ -154,5 +154,5 @@ struct SummariesView: View {
 
 #Preview {
     SummariesView(maker: SummaryMaker())
-        .modelContainer(for: [RecoveryEntry.self, RecoverySummary.self], inMemory: true)
+        .modelContainer(for: [RecoveryEntry.self, RecoverySummary.self, ROMMeasurement.self], inMemory: true)
 }

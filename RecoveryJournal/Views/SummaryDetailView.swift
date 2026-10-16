@@ -10,6 +10,7 @@ struct SummaryDetailView: View {
     let summary: RecoverySummary
 
     @Query private var entries: [RecoveryEntry]
+    @Query private var measurements: [ROMMeasurement]
 
     @State private var expandedPoints: Set<UUID> = []
 
@@ -58,7 +59,7 @@ struct SummaryDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 ShareLink(
-                    item: JournalExport.text(for: summary, entries: entries),
+                    item: JournalExport.text(for: summary, entries: entries, measurements: measurements),
                     subject: Text("Recovery summary, \(summary.periodText)"),
                     preview: SharePreview("Recovery summary, \(summary.periodText)")
                 ) {
@@ -171,7 +172,7 @@ struct SummaryDetailView: View {
 
 #Preview {
     let container = try! ModelContainer(
-        for: RecoveryEntry.self, RecoverySummary.self,
+        for: RecoveryEntry.self, RecoverySummary.self, ROMMeasurement.self,
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)
     )
     let entry = RecoveryEntry(note: "Knee felt stiff walking up stairs this morning.", painLevel: 4, mobility: 7)

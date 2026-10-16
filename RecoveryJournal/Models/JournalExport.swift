@@ -8,7 +8,7 @@ import Foundation
 import UniformTypeIdentifiers
 
 enum JournalExport {
-    static func text(for summary: RecoverySummary, entries: [RecoveryEntry]) -> String {
+    static func text(for summary: RecoverySummary, entries: [RecoveryEntry], measurements: [ROMMeasurement]) -> String {
         var lines: [String] = []
 
         lines.append("Recovery summary: \(fullDate(summary.periodStart)) to \(fullDate(summary.periodEnd))")
@@ -44,23 +44,41 @@ enum JournalExport {
             lines.append("")
         }
 
+        let measurementsInPeriod = measurements.filter { measurement in
+            RecoverySummary.includes(measurement.date, from: summary.periodStart, to: summary.periodEnd)
+        }
+        if measurementsInPeriod.isEmpty == false {
+            lines.append("SHOULDER ABDUCTION, MEASURED WITH THE PHONE CAMERA")
+            lines.append("The highest of the valid repetitions, with the range across them. A progress indicator, not a goniometer reading.")
+            for measurement in measurementsInPeriod.sorted(by: { first, second in first.date < second.date }) {
+                lines.append("\(shortDate(measurement.date)): \(measurement.side.title.lowercased()) \(measurement.peakText) (\(measurement.repetitionsText))")
+            }
+            lines.append("")
+        }
+
         lines.append("Written by AI from the patient's own journal entries in the Recovery Journal app. It is not a clinical assessment.")
 
         return lines.joined(separator: "\n")
     }
 
-    static func csv(for entries: [RecoveryEntry]) -> String {
-        var rows = ["Date,Pain (0 to 10),Mobility (0 to 10),Description"]
+    static func csv(for entries: [RecoveryEntry], measurements: [ROMMeasurement]) -> String {
+        var rows = ["Date,Pain (0 to 10),Mobility (0 to 10),Shoulder abduction (degrees),Description"]
 
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd"
 
         for entry in entries.sorted(by: { first, second in first.date < second.date }) {
+            var readings: [String] = []
+            for measurement in measurements where Calendar.current.isDate(measurement.date, inSameDayAs: entry.date) {
+                readings.append("\(measurement.side.title) \(Int(measurement.peakAngle.rounded()))")
+            }
+
             let fields = [
                 formatter.string(from: entry.date),
                 "\(entry.painLevel)",
                 "\(entry.mobility)",
+                csvField(readings.joined(separator: "; ")),
                 csvField(entry.note),
             ]
             rows.append(fields.joined(separator: ","))

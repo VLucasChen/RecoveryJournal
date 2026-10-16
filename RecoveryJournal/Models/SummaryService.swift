@@ -9,19 +9,25 @@ struct SummaryService {
     private static let endpoint = "https://recovery-journal-proxy.example.workers.dev/summarise"
     private static let maximumNoteLength = 4000
 
-    func summarise(_ entries: [RecoveryEntry], from start: Date, to end: Date) async throws -> SummaryResponse {
+    func summarise(_ entries: [RecoveryEntry], measurements: [ROMMeasurement], from start: Date, to end: Date) async throws -> SummaryResponse {
         guard let url = URL(string: Self.endpoint) else {
             throw SummaryError.failed
         }
 
         var sentEntries: [SummaryRequest.Entry] = []
         for entry in entries {
+            var sentMeasurements: [SummaryRequest.Measurement] = []
+            for measurement in measurements where Calendar.current.isDate(measurement.date, inSameDayAs: entry.date) {
+                sentMeasurements.append(SummaryRequest.Measurement(side: measurement.side.rawValue, peakAngle: measurement.peakAngle))
+            }
+
             sentEntries.append(SummaryRequest.Entry(
                 id: entry.id.uuidString,
                 date: dayText(entry.date),
                 note: String(entry.note.prefix(Self.maximumNoteLength)),
                 painLevel: entry.painLevel,
-                mobility: entry.mobility
+                mobility: entry.mobility,
+                measurements: Array(sentMeasurements.prefix(10))
             ))
         }
         let body = SummaryRequest(periodStart: dayText(start), periodEnd: dayText(end), entries: sentEntries)
@@ -82,6 +88,12 @@ struct SummaryRequest: Encodable {
         let note: String
         let painLevel: Int
         let mobility: Int
+        let measurements: [Measurement]
+    }
+
+    struct Measurement: Encodable {
+        let side: String
+        let peakAngle: Double
     }
 }
 

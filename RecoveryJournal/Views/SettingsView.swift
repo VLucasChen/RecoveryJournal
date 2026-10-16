@@ -11,6 +11,7 @@ struct SettingsView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Query private var entries: [RecoveryEntry]
     @Query private var summaries: [RecoverySummary]
+    @Query private var measurements: [ROMMeasurement]
 
     @AppStorage("summarySchedule") private var schedule = SummarySchedule.off
     @AppStorage("remindersEnabled") private var remindersEnabled = false
@@ -32,10 +33,15 @@ struct SettingsView: View {
                 } label: {
                     Label("Summaries saved", systemImage: "doc.text")
                 }
+                LabeledContent {
+                    Text("\(measurements.count)")
+                } label: {
+                    Label("Shoulder measurements", systemImage: "figure.arms.open")
+                }
             } header: {
                 Text("Your data")
             } footer: {
-                Text("Your entries and summaries are stored only on this phone, and there is no account. Nothing leaves the phone unless you share or export it yourself, or a summary is made, which sends that period's descriptions and ratings to Google Gemini to write it.")
+                Text("Your entries, summaries and measurements are stored only on this phone, and there is no account. Shoulder measurements keep only the angles, never the video. Nothing leaves the phone unless you share or export it yourself, or a summary is made, which sends that period's descriptions and ratings to Google Gemini to write it.")
             }
 
             Section {
@@ -84,7 +90,7 @@ struct SettingsView: View {
 
             Section {
                 ShareLink(
-                    item: JournalSpreadsheet(csv: JournalExport.csv(for: entries)),
+                    item: JournalSpreadsheet(csv: JournalExport.csv(for: entries, measurements: measurements)),
                     preview: SharePreview("Recovery journal.csv")
                 ) {
                     Label("Export all entries", systemImage: "square.and.arrow.up")
@@ -95,12 +101,12 @@ struct SettingsView: View {
             }
 
             Section {
-                Button("Delete all entries and summaries", role: .destructive) {
+                Button("Delete everything", role: .destructive) {
                     isConfirmingDelete = true
                 }
-                .disabled(entries.isEmpty && summaries.isEmpty)
+                .disabled(entries.isEmpty && summaries.isEmpty && measurements.isEmpty)
             } footer: {
-                Text("This removes every entry and summary from this phone. It cannot be undone.")
+                Text("This removes every entry, summary and measurement from this phone. It cannot be undone.")
             }
         }
         .scrollContentBackground(.hidden)
@@ -129,7 +135,7 @@ struct SettingsView: View {
             }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text("\(entries.count) entries and \(summaries.count) summaries will be permanently removed from this phone.")
+            Text("\(entries.count) entries, \(summaries.count) summaries and \(measurements.count) measurements will be permanently removed from this phone.")
         }
     }
 
@@ -182,12 +188,15 @@ struct SettingsView: View {
         for summary in summaries {
             modelContext.delete(summary)
         }
+        for measurement in measurements {
+            modelContext.delete(measurement)
+        }
     }
 }
 
 #Preview {
     let container = try! ModelContainer(
-        for: RecoveryEntry.self, RecoverySummary.self,
+        for: RecoveryEntry.self, RecoverySummary.self, ROMMeasurement.self,
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)
     )
     container.mainContext.insert(RecoveryEntry(note: "Sample", painLevel: 4, mobility: 7))

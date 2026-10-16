@@ -34,14 +34,18 @@ final class RecoverySummary {
         self.wasAutomatic = wasAutomatic
     }
 
-    static func entries(_ entries: [RecoveryEntry], from start: Date, to end: Date) -> [RecoveryEntry] {
+    static func includes(_ date: Date, from start: Date, to end: Date) -> Bool {
         let calendar = Calendar.current
         let firstDay = calendar.startOfDay(for: start)
         let lastDay = calendar.startOfDay(for: end)
         let dayAfterLast = calendar.date(byAdding: .day, value: 1, to: lastDay) ?? lastDay
 
-        return entries.filter { entry in
-            entry.date >= firstDay && entry.date < dayAfterLast
+        return date >= firstDay && date < dayAfterLast
+    }
+
+    static func entries(_ entries: [RecoveryEntry], from start: Date, to end: Date) -> [RecoveryEntry] {
+        entries.filter { entry in
+            includes(entry.date, from: start, to: end)
         }
     }
 
