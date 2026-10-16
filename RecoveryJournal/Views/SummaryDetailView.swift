@@ -11,6 +11,8 @@ struct SummaryDetailView: View {
 
     @Query private var entries: [RecoveryEntry]
 
+    @State private var expandedPoints: Set<UUID> = []
+
     var body: some View {
         List {
             Section("Overview") {
@@ -19,22 +21,23 @@ struct SummaryDetailView: View {
 
             ForEach(summary.points) { point in
                 Section {
-                    Text(point.text)
-                        .font(.headline)
+                    Button {
+                        toggle(point)
+                    } label: {
+                        pointRow(point)
+                    }
+                    .foregroundStyle(.primary)
 
-                    ForEach(point.sources) { source in
-                        if let entry = entry(for: source) {
-                            NavigationLink {
-                                EntryDetailView(entry: entry)
-                            } label: {
-                                sourceLabel(source)
-                            }
-                        } else {
-                            VStack(alignment: .leading, spacing: 4) {
-                                sourceLabel(source)
-                                Text("This entry has since been deleted.")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                    if expandedPoints.contains(point.id) {
+                        ForEach(point.sources) { source in
+                            if let entry = entry(for: source) {
+                                NavigationLink {
+                                    EntryDetailView(entry: entry)
+                                } label: {
+                                    sourceRow(source, entry: entry)
+                                }
+                            } else {
+                                deletedSourceRow(source)
                             }
                         }
                     }
@@ -43,7 +46,7 @@ struct SummaryDetailView: View {
 
             Section {
             } footer: {
-                Text("Written by AI from your entries. Each point lists the days it came from, so you can check it against what you wrote. Talk to your clinician about anything important.")
+                Text("Written by AI from your entries. Tap a point to see the days it came from, with the words it is based on highlighted, so you can check it against what you wrote. Talk to your clinician about anything important.")
             }
         }
         .navigationTitle(summary.periodText)
@@ -67,22 +70,92 @@ struct SummaryDetailView: View {
         }
     }
 
-    private func sourceLabel(_ source: SummarySource) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(dayText(source.entryDate))
+    private func toggle(_ point: SummaryPoint) {
+        if expandedPoints.contains(point.id) {
+            expandedPoints.remove(point.id)
+        } else {
+            expandedPoints.insert(point.id)
+        }
+    }
+
+    private func pointRow(_ point: SummaryPoint) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(point.text)
+                    .font(.headline)
+
+                Text(sourceCountText(point.sources.count))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Spacer()
+
+            Image(systemName: expandedPoints.contains(point.id) ? "chevron.up" : "chevron.down")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func sourceRow(_ source: SummarySource, entry: RecoveryEntry) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(dayText(entry.date))
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
             if source.quote.isEmpty {
-                Text("From the ratings that day")
+                Text("From the ratings that day: pain \(entry.painLevel), mobility \(entry.mobility)")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+            } else if entry.note.contains(source.quote) {
+                Text(highlighted(source.quote, in: entry.note))
+                    .font(.subheadline)
             } else {
                 Text("\"\(source.quote)\"")
                     .font(.subheadline)
                     .italic()
+                Text("This entry has been edited since the summary was written.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
+    }
+
+    private func deletedSourceRow(_ source: SummarySource) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(dayText(source.entryDate))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            if source.quote.isEmpty == false {
+                Text("\"\(source.quote)\"")
+                    .font(.subheadline)
+                    .italic()
+            }
+
+            Text("This entry has since been deleted.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func highlighted(_ quote: String, in note: String) -> AttributedString {
+        var text = AttributedString(note)
+        if let range = text.range(of: quote) {
+            text[range].font = .subheadline.bold()
+            text[range].foregroundColor = .accentColor
+            text[range].backgroundColor = Color.accentColor.opacity(0.15)
+        }
+        return text
+    }
+
+    private func sourceCountText(_ count: Int) -> String {
+        if count == 0 {
+            return "Based on the period as a whole."
+        }
+        if count == 1 {
+            return "From 1 day. Tap to see where."
+        }
+        return "From \(count) days. Tap to see where."
     }
 
     private func dayText(_ date: Date) -> String {
