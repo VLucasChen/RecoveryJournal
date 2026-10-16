@@ -14,6 +14,7 @@ struct NewSummaryView: View {
 
     @State private var startDate = Calendar.current.date(byAdding: .day, value: -6, to: Date()) ?? Date()
     @State private var endDate = Date()
+    @State private var isShowingNotEnough = false
 
     let onSummarise: (Date, Date) -> Void
 
@@ -65,13 +66,28 @@ struct NewSummaryView: View {
 
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Summarise") {
-                        onSummarise(startDate, endDate)
-                        dismiss()
+                        if canSummarise {
+                            onSummarise(startDate, endDate)
+                            dismiss()
+                        } else {
+                            isShowingNotEnough = true
+                        }
                     }
-                    .disabled(canSummarise == false)
                 }
             }
+            .alert("Not enough to summarise", isPresented: $isShowingNotEnough) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text(notEnoughMessage)
+            }
         }
+    }
+
+    private var notEnoughMessage: String {
+        if dayCount > maximumDays {
+            return "A summary can cover up to \(maximumDays) days. Choose a shorter period."
+        }
+        return "There are no entries between these dates. Choose a period that includes some recorded days."
     }
 
     private var entriesInPeriod: [RecoveryEntry] {

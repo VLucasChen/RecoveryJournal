@@ -13,6 +13,7 @@ struct SummariesView: View {
 
     @State private var isMaking = false
     @State private var isChoosingPeriod = false
+    @State private var isShowingNothingYet = false
     @State private var isShowingError = false
     @State private var errorMessage = ""
 
@@ -21,7 +22,11 @@ struct SummariesView: View {
             List {
                 Section {
                     Button {
-                        isChoosingPeriod = true
+                        if entries.isEmpty {
+                            isShowingNothingYet = true
+                        } else {
+                            isChoosingPeriod = true
+                        }
                     } label: {
                         if isMaking {
                             HStack(spacing: 12) {
@@ -32,7 +37,7 @@ struct SummariesView: View {
                             Label("New summary", systemImage: "sparkles")
                         }
                     }
-                    .disabled(isMaking || entries.isEmpty)
+                    .disabled(isMaking)
                 } footer: {
                     if entries.isEmpty {
                         Text("Record some entries first, then choose which days to summarise.")
@@ -61,6 +66,11 @@ struct SummariesView: View {
                         await makeSummary(from: start, to: end)
                     }
                 }
+            }
+            .alert("Not enough to summarise", isPresented: $isShowingNothingYet) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text("There are no entries yet. Record how a few days went, then come back to summarise them.")
             }
             .alert("Couldn't make a summary", isPresented: $isShowingError) {
                 Button("OK", role: .cancel) { }
