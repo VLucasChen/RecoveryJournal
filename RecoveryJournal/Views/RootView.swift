@@ -16,18 +16,29 @@ struct RootView: View {
     @AppStorage("summarySchedule") private var schedule = SummarySchedule.off
     @AppStorage("remindersEnabled") private var remindersEnabled = false
 
+    @Environment(ReminderRouter.self) private var router
+
     @State private var maker = SummaryMaker()
+    @State private var selectedTab = 0
 
     var body: some View {
-        TabView {
+        TabView(selection: $selectedTab) {
             JournalView()
                 .tabItem { Label("Journal", systemImage: "book.pages") }
+                .tag(0)
 
             SummariesView(maker: maker)
                 .tabItem { Label("Summaries", systemImage: "doc.text") }
+                .tag(1)
 
             TrendsView()
                 .tabItem { Label("Trends", systemImage: "chart.xyaxis.line") }
+                .tag(2)
+        }
+        .onChange(of: router.wantsNewEntry, initial: true) {
+            if router.wantsNewEntry {
+                selectedTab = 0
+            }
         }
         .fontDesign(.rounded)
         .onChange(of: scenePhase, initial: true) {
@@ -48,5 +59,6 @@ struct RootView: View {
 
 #Preview {
     RootView()
+        .environment(ReminderRouter())
         .modelContainer(for: [RecoveryEntry.self, RecoverySummary.self, ROMMeasurement.self], inMemory: true)
 }

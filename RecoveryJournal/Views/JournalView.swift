@@ -9,6 +9,7 @@ import SwiftUI
 struct JournalView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \RecoveryEntry.date, order: .reverse) private var entries: [RecoveryEntry]
+    @Environment(ReminderRouter.self) private var router
 
     @State private var isShowingForm = false
     @State private var formEntry: RecoveryEntry?
@@ -101,6 +102,12 @@ struct JournalView: View {
                     isShowingForm = true
                 }
                 Button("Cancel", role: .cancel) { }
+            }
+            .onChange(of: router.wantsNewEntry, initial: true) {
+                if router.wantsNewEntry {
+                    router.wantsNewEntry = false
+                    startNewEntry()
+                }
             }
             .sheet(isPresented: $isShowingForm) {
                 EntryFormView(existingEntry: formEntry, initialDate: formDate)
@@ -280,10 +287,12 @@ struct JournalView: View {
     samples.forEach { container.mainContext.insert($0) }
 
     return JournalView()
+        .environment(ReminderRouter())
         .modelContainer(container)
 }
 
 #Preview("Empty") {
     JournalView()
+        .environment(ReminderRouter())
         .modelContainer(for: [RecoveryEntry.self, RecoverySummary.self, ROMMeasurement.self], inMemory: true)
 }

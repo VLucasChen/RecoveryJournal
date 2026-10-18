@@ -12,6 +12,9 @@ enum ReminderScheduler {
     static let earliestHour = 9
     static let latestHour = 21
 
+    static let actionKey = "action"
+    static let newEntryAction = "newEntry"
+
     private static let identifier = "missed-entry-reminder"
 
     static func usualHour(from entries: [RecoveryEntry]) -> Int {
@@ -68,6 +71,7 @@ enum ReminderScheduler {
         content.title = "How has your recovery been?"
         content.body = "Nothing has been recorded since \(formatter.string(from: lastDay)). A quick entry keeps your next summary complete."
         content.sound = .default
+        content.userInfo = [actionKey: newEntryAction]
 
         let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
