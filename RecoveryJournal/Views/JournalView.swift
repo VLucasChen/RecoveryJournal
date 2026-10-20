@@ -204,7 +204,7 @@ struct JournalView: View {
                     }
                         .font(.subheadline)
                         .fontWeight(.semibold)
-                        .foregroundStyle(Color("BrandEnd"))
+                        .foregroundStyle(Theme.onGradientButtonText)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
