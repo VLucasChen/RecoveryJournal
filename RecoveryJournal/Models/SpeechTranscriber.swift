@@ -49,7 +49,9 @@ final class SpeechTranscriber {
         task = nil
         isRecording = false
 
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        let session = AVAudioSession.sharedInstance()
+        try? session.setActive(false, options: .notifyOthersOnDeactivation)
+        try? session.setCategory(.soloAmbient)
     }
 
     private func hasPermission() async -> Bool {
