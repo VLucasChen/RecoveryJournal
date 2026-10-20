@@ -243,7 +243,10 @@ struct JournalView: View {
                 .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
             if todaysEntry != nil {
-                Label("Today is recorded", systemImage: "checkmark.circle.fill")
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Image(systemName: "checkmark.circle.fill")
+                    Text("Today is recorded")
+                }
                     .font(.caption)
                     .fixedSize(horizontal: false, vertical: true)
             }
