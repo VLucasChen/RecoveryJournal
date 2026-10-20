@@ -10,6 +10,7 @@ struct JournalView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \RecoveryEntry.date, order: .reverse) private var entries: [RecoveryEntry]
     @Environment(ReminderRouter.self) private var router
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var isShowingForm = false
     @State private var formEntry: RecoveryEntry?
@@ -171,51 +172,43 @@ struct JournalView: View {
         return JournalWeek(start: start, entries: thisWeeksEntries)
     }
 
+    @ScaledMetric(relativeTo: .headline) private var ringSize: CGFloat = 68
+
     private var weekProgress: Double {
         Double(thisWeek.recordedDays) / Double(max(thisWeek.daysSoFar, 1))
     }
 
     private var weekProgressCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 16) {
-                ZStack {
-                    Circle()
-                        .stroke(Color.white.opacity(0.3), lineWidth: 8)
-                    Circle()
-                        .trim(from: 0, to: weekProgress)
-                        .stroke(Color.white, style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                    Text("\(thisWeek.recordedDays)/\(thisWeek.daysSoFar)")
-                        .font(.headline)
-                        .minimumScaleFactor(0.5)
-                        .padding(8)
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 12) {
+                    progressRing
+                    progressText
                 }
-                .frame(width: 68, height: 68)
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("This week")
-                        .font(.title3)
-                        .fontWeight(.semibold)
-                    Text("\(thisWeek.recordedDays) of \(thisWeek.daysSoFar) days recorded")
-                        .font(.subheadline)
-                    if todaysEntry != nil {
-                        Label("Today is recorded", systemImage: "checkmark.circle.fill")
-                            .font(.caption)
-                    }
+                .accessibilityElement(children: .combine)
+            } else {
+                HStack(spacing: 16) {
+                    progressRing
+                    progressText
                 }
+                .accessibilityElement(children: .combine)
             }
-            .accessibilityElement(children: .combine)
 
             if todaysEntry == nil {
                 Button {
                     startNewEntry()
                 } label: {
-                    Label("Record today", systemImage: "square.and.pencil")
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: "square.and.pencil")
+                        Text("Record today")
+                    }
                         .font(.subheadline)
                         .fontWeight(.semibold)
                         .foregroundStyle(Color("BrandEnd"))
+                        .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
+                        .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil, alignment: .leading)
                         .background(Color.white, in: RoundedRectangle(cornerRadius: 10))
                 }
                 .buttonStyle(.borderless)
@@ -223,6 +216,38 @@ struct JournalView: View {
         }
         .foregroundStyle(.white)
         .padding(.vertical, 8)
+    }
+
+    private var progressRing: some View {
+        ZStack {
+            Circle()
+                .stroke(Color.white.opacity(0.3), lineWidth: 8)
+            Circle()
+                .trim(from: 0, to: weekProgress)
+                .stroke(Color.white, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            Text("\(thisWeek.recordedDays)/\(thisWeek.daysSoFar)")
+                .font(.headline)
+                .minimumScaleFactor(0.5)
+                .padding(8)
+        }
+        .frame(width: min(ringSize, 120), height: min(ringSize, 120))
+    }
+
+    private var progressText: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("This week")
+                .font(.title3)
+                .fontWeight(.semibold)
+            Text("\(thisWeek.recordedDays) of \(thisWeek.daysSoFar) days recorded")
+                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+            if todaysEntry != nil {
+                Label("Today is recorded", systemImage: "checkmark.circle.fill")
+                    .font(.caption)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     private func entryRow(_ entry: RecoveryEntry) -> some View {
