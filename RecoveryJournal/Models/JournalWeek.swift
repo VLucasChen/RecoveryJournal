@@ -6,7 +6,7 @@
 import Foundation
 
 struct JournalWeek: Identifiable {
-    let id = UUID()
+    var id: Date { start }
     let start: Date
     var entries: [RecoveryEntry]
 
