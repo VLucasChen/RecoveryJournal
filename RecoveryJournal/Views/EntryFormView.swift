@@ -38,20 +38,6 @@ struct EntryFormView: View {
         NavigationStack {
             Form {
                 Section {
-                    ratingControl(value: $painLevel, words: RatingWords.pain(Int(painLevel)), low: "0 none", high: "10 worst")
-                } header: {
-                    questionHeader("How is the pain \(dayWord)?")
-                }
-                .listRowBackground(Theme.surface)
-
-                Section {
-                    ratingControl(value: $mobility, words: RatingWords.mobility(Int(mobility)), low: "0 can't move", high: "10 normal")
-                } header: {
-                    questionHeader("How well can you \(bodyPart.moveQuestion) \(dayWord)?")
-                }
-                .listRowBackground(Theme.surface)
-
-                Section {
                     TextField("Describe your day...", text: $note, axis: .vertical)
                         .lineLimit(4...8)
 
@@ -75,6 +61,20 @@ struct EntryFormView: View {
                     } else {
                         Text("\(feelingQuestion) Anything you would want to remember at your next appointment.")
                     }
+                }
+                .listRowBackground(Theme.surface)
+
+                Section {
+                    ratingControl(value: $painLevel, words: RatingWords.pain(Int(painLevel)), low: "0 none", high: "10 worst")
+                } header: {
+                    questionHeader("How is the pain \(dayWord)?")
+                }
+                .listRowBackground(Theme.surface)
+
+                Section {
+                    ratingControl(value: $mobility, words: RatingWords.mobility(Int(mobility)), low: "0 can't move", high: "10 normal")
+                } header: {
+                    questionHeader("How well can you \(bodyPart.moveQuestion) \(dayWord)?")
                 }
                 .listRowBackground(Theme.surface)
 
