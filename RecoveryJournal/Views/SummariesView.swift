@@ -22,14 +22,18 @@ struct SummariesView: View {
         NavigationStack {
             List {
                 Section {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Image(systemName: "sparkles")
-                            .font(.title)
-                        Text("Summaries for your clinician")
-                            .font(.title3)
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("For your clinician")
+                            .font(.subheadline)
                             .fontWeight(.semibold)
+                            .foregroundStyle(.secondary)
+                        Text("A short summary of how you have been")
+                            .font(.title3)
+                            .fontWeight(.bold)
+                            .foregroundStyle(Color.accentColor)
                         Text("Pick the days, and AI writes a short summary with every point linked back to what you wrote.")
                             .font(.subheadline)
+                            .foregroundStyle(.secondary)
 
                         Button {
                             if entries.isEmpty {
@@ -38,7 +42,7 @@ struct SummariesView: View {
                                 isChoosingPeriod = true
                             }
                         } label: {
-                            HStack(spacing: 8) {
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
                                 if maker.isMaking {
                                     ProgressView()
                                     Text("Writing your summary...")
@@ -47,28 +51,37 @@ struct SummariesView: View {
                                     Text("New summary")
                                 }
                             }
-                            .font(.subheadline)
-                            .fontWeight(.semibold)
+                            .font(.headline)
                             .foregroundStyle(Theme.onAccent)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 10))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 18))
                         }
                         .buttonStyle(.borderless)
                         .disabled(maker.isMaking)
+                        .padding(.top, 6)
                     }
-                    .padding(.vertical, 8)
-                    .listRowBackground(Theme.soft)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(20)
+                    .background(Theme.soft, in: RoundedRectangle(cornerRadius: 26))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 } footer: {
-                    if let problem = maker.automaticProblem {
-                        Text(problem)
-                            .foregroundStyle(.orange)
-                    } else if entries.isEmpty {
-                        Text("Record some entries first, then choose which days to summarise.")
-                    } else {
-                        Text("Choose which days to summarise. The summary is written by Google Gemini and saved on this phone.")
+                    Group {
+                        if let problem = maker.automaticProblem {
+                            Text(problem)
+                                .foregroundStyle(.orange)
+                        } else if entries.isEmpty {
+                            Text("Record some entries first, then choose which days to summarise.")
+                        } else {
+                            Text("Choose which days to summarise. The summary is written by Google Gemini and saved on this phone.")
+                        }
                     }
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                 }
+                .listRowSeparator(.hidden)
 
                 if summaries.isEmpty == false {
                     Section("Your summaries") {
@@ -83,6 +96,7 @@ struct SummariesView: View {
                     }
                 }
             }
+            .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .background(Theme.background)
             .navigationTitle("Summaries")
@@ -112,7 +126,7 @@ struct SummariesView: View {
                 .font(.title3)
                 .foregroundStyle(Color.accentColor)
                 .frame(width: 40, height: 40)
-                .background(Color.accentColor.opacity(0.15), in: RoundedRectangle(cornerRadius: 10))
+                .background(Theme.soft, in: Circle())
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(summary.periodText)

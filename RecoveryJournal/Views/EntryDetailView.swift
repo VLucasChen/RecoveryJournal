@@ -93,7 +93,7 @@ struct EntryDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20))
     }
 
     private var painCard: some View {
@@ -101,7 +101,6 @@ struct EntryDetailView: View {
             "Pain level",
             value: entry.painLevel,
             icon: Theme.painIcon,
-            tone: .forPain(entry.painLevel),
             meaning: "0 is no pain, 10 is the worst"
         )
     }
@@ -111,7 +110,6 @@ struct EntryDetailView: View {
             "Mobility",
             value: entry.mobility,
             icon: Theme.mobilityIcon,
-            tone: .forMobility(entry.mobility),
             meaning: "0 is unable to move, 10 is normal"
         )
     }
@@ -127,14 +125,13 @@ struct EntryDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20))
     }
 
     private func ratingCard(
         _ label: String,
         value: Int,
         icon: String,
-        tone: RatingTone,
         meaning: String
     ) -> some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -144,9 +141,8 @@ struct EntryDetailView: View {
 
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text("\(value)")
-                    .font(.largeTitle)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(tone.color)
+                    .font(.system(.largeTitle, design: .rounded, weight: .heavy))
+                    .foregroundStyle(Color.accentColor)
 
                 Text("/ 10")
                     .font(.subheadline)
@@ -159,7 +155,7 @@ struct EntryDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20))
     }
 }
 

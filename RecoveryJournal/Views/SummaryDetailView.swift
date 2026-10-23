@@ -21,6 +21,7 @@ struct SummaryDetailView: View {
             } header: {
                 Label("Overview", systemImage: "sparkles")
             }
+            .listRowBackground(Theme.surface)
 
             ForEach(summary.points) { point in
                 Section {
@@ -45,12 +46,14 @@ struct SummaryDetailView: View {
                         }
                     }
                 }
+                .listRowBackground(Theme.surface)
             }
 
             Section {
             } footer: {
                 Text("Written by AI from your entries. Tap a point to see the days it came from, with the words it is based on highlighted, so you can check it against what you wrote. Talk to your clinician about anything important.")
             }
+            .listRowBackground(Theme.surface)
         }
         .scrollContentBackground(.hidden)
         .background(Theme.background)

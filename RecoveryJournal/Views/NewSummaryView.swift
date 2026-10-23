@@ -39,6 +39,7 @@ struct NewSummaryView: View {
                         Text("\(daysText(entriesInPeriod.count)) in this period. Their descriptions and ratings are sent to Google Gemini to write the summary.")
                     }
                 }
+                .listRowBackground(Theme.surface)
 
                 Section("Quick choices") {
                     Button("Last 7 days") {
@@ -54,6 +55,7 @@ struct NewSummaryView: View {
                         }
                     }
                 }
+                .listRowBackground(Theme.surface)
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)

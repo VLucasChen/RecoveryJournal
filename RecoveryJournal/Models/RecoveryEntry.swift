@@ -5,7 +5,6 @@
 
 import Foundation
 import SwiftData
-import SwiftUI
 
 @Model
 final class RecoveryEntry {
@@ -44,33 +43,6 @@ final class RecoveryEntry {
             formatter.dateFormat = "EEEE, d MMMM yyyy"
         }
         return formatter.string(from: date)
-    }
-}
-
-enum RatingTone {
-    case good
-    case fair
-    case poor
-
-    static func forPain(_ value: Int) -> RatingTone { from(score: 10 - value) }
-    static func forMobility(_ value: Int) -> RatingTone { from(score: value) }
-
-    private static func from(score: Int) -> RatingTone {
-        if score >= 7 {
-            return .good
-        } else if score >= 4 {
-            return .fair
-        } else {
-            return .poor
-        }
-    }
-
-    var color: Color {
-        switch self {
-        case .good: .green
-        case .fair: .orange
-        case .poor: .red
-        }
     }
 }
 

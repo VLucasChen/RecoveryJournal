@@ -43,6 +43,7 @@ struct SettingsView: View {
             } footer: {
                 Text("Your entries, summaries and measurements are stored only on this phone, and there is no account. Shoulder measurements keep only the angles, never the video. Nothing leaves the phone unless you share or export it yourself, or a summary is made, which sends that period's descriptions and ratings to Google Gemini to write it.")
             }
+            .listRowBackground(Theme.surface)
 
             Section {
                 Picker(selection: $schedule) {
@@ -57,6 +58,7 @@ struct SettingsView: View {
             } footer: {
                 Text(scheduleExplanation)
             }
+            .listRowBackground(Theme.surface)
 
             Section {
                 Toggle(isOn: $remindersEnabled) {
@@ -71,6 +73,7 @@ struct SettingsView: View {
             } footer: {
                 Text(reminderExplanation)
             }
+            .listRowBackground(Theme.surface)
 
             Section {
                 LabeledContent {
@@ -87,6 +90,7 @@ struct SettingsView: View {
             } footer: {
                 Text(dictationStatus.explanation)
             }
+            .listRowBackground(Theme.surface)
 
             Section {
                 ShareLink(
@@ -99,6 +103,7 @@ struct SettingsView: View {
             } footer: {
                 Text("Saves every entry as a spreadsheet you can open in Numbers or Excel, or send to your clinician.")
             }
+            .listRowBackground(Theme.surface)
 
             Section {
                 Button("Delete everything", role: .destructive) {
@@ -108,6 +113,7 @@ struct SettingsView: View {
             } footer: {
                 Text("This removes every entry, summary and measurement from this phone. It cannot be undone.")
             }
+            .listRowBackground(Theme.surface)
         }
         .scrollContentBackground(.hidden)
         .background(Theme.background)

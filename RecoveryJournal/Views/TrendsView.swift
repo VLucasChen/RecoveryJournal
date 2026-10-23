@@ -93,7 +93,7 @@ struct TrendsView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20))
     }
 
     private var measurementChart: some View {
@@ -123,7 +123,7 @@ struct TrendsView: View {
                 .symbolSize(60)
             }
         }
-        .chartForegroundStyleScale(["Left shoulder": Color.purple, "Right shoulder": Color.accentColor])
+        .chartForegroundStyleScale(["Left shoulder": Theme.chartSecondary, "Right shoulder": Color.accentColor])
         .chartYScale(domain: 0...180)
         .chartYAxis {
             AxisMarks(position: .leading, values: [0, 90, 180]) { value in
@@ -225,7 +225,7 @@ struct TrendsView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20))
     }
 
     private var chart: some View {
@@ -264,7 +264,7 @@ struct TrendsView: View {
                 .symbolSize(40)
             }
         }
-        .chartForegroundStyleScale(["Pain": Color.red, "Mobility": Color.green])
+        .chartForegroundStyleScale(["Pain": Color.accentColor, "Mobility": Theme.chartSecondary])
         .chartYScale(domain: 0...10)
         .chartYAxis {
             AxisMarks(position: .leading, values: [0, 5, 10])
@@ -284,11 +284,11 @@ struct TrendsView: View {
     }
 
     private var averagePainCard: some View {
-        statCard("Average pain", value: averageText(of: entriesInRange.map { entry in entry.painLevel }), icon: Theme.painIcon, color: .red)
+        statCard("Average pain", value: averageText(of: entriesInRange.map { entry in entry.painLevel }), icon: Theme.painIcon, color: .accentColor)
     }
 
     private var averageMobilityCard: some View {
-        statCard("Average mobility", value: averageText(of: entriesInRange.map { entry in entry.mobility }), icon: Theme.mobilityIcon, color: .green)
+        statCard("Average mobility", value: averageText(of: entriesInRange.map { entry in entry.mobility }), icon: Theme.mobilityIcon, color: Theme.chartSecondary)
     }
 
     private func emptyMessage(_ title: String, detail: String) -> some View {
@@ -321,12 +321,12 @@ struct TrendsView: View {
             .font(.subheadline)
 
             Text(value)
-                .font(.largeTitle)
-                .fontWeight(.semibold)
+                .font(.system(.largeTitle, design: .rounded, weight: .heavy))
+                .foregroundStyle(Color.accentColor)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20))
     }
 
     private var entriesInRange: [RecoveryEntry] {
