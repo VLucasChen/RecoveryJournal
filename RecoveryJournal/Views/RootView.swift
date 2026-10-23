@@ -15,6 +15,7 @@ struct RootView: View {
 
     @AppStorage("summarySchedule") private var schedule = SummarySchedule.off
     @AppStorage("remindersEnabled") private var remindersEnabled = false
+    @AppStorage("hasSetUp") private var hasSetUp = false
 
     @Environment(ReminderRouter.self) private var router
 
@@ -41,6 +42,10 @@ struct RootView: View {
             }
         }
         .fontDesign(.rounded)
+        .fullScreenCover(isPresented: .constant(hasSetUp == false)) {
+            SetupView()
+                .fontDesign(.rounded)
+        }
         .onChange(of: scenePhase, initial: true) {
             if scenePhase == .active {
                 Task {

@@ -15,6 +15,9 @@ struct SettingsView: View {
 
     @AppStorage("summarySchedule") private var schedule = SummarySchedule.off
     @AppStorage("remindersEnabled") private var remindersEnabled = false
+    @AppStorage("bodyPart") private var bodyPart = BodyPart.knee
+    @AppStorage("injuryDate") private var injuryTime = Date.now.timeIntervalSince1970
+    @AppStorage("goal") private var goal = ""
 
     @State private var isConfirmingDelete = false
     @State private var dictationStatus = DictationStatus.current()
@@ -22,6 +25,35 @@ struct SettingsView: View {
 
     var body: some View {
         List {
+            Section {
+                Picker(selection: $bodyPart) {
+                    ForEach(BodyPart.allCases) { part in
+                        Text(part.title).tag(part)
+                    }
+                } label: {
+                    Label("Recovering", systemImage: "figure.walk")
+                }
+
+                DatePicker(
+                    selection: Binding {
+                        Date(timeIntervalSince1970: injuryTime)
+                    } set: { newDate in
+                        injuryTime = newDate.timeIntervalSince1970
+                    },
+                    in: ...Date.now,
+                    displayedComponents: .date
+                ) {
+                    Label("Surgery or injury", systemImage: "calendar")
+                }
+
+                TextField("Your goal", text: $goal, axis: .vertical)
+            } header: {
+                Text("My recovery")
+            } footer: {
+                Text("The journal uses these to say which day of your recovery it is and to word its questions. They stay on this phone.")
+            }
+            .listRowBackground(Theme.surface)
+
             Section {
                 LabeledContent {
                     Text("\(entries.count)")

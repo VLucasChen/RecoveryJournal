@@ -11,6 +11,10 @@ struct JournalView: View {
     @Query(sort: \RecoveryEntry.date, order: .reverse) private var entries: [RecoveryEntry]
     @Environment(ReminderRouter.self) private var router
 
+    @AppStorage("bodyPart") private var bodyPart = BodyPart.knee
+    @AppStorage("injuryDate") private var injuryTime = Date.now.timeIntervalSince1970
+    @AppStorage("goal") private var goal = ""
+
     @State private var isShowingForm = false
     @State private var formEntry: RecoveryEntry?
     @State private var formDate = Date()
@@ -34,9 +38,31 @@ struct JournalView: View {
                 } else {
                     List {
                         Section {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(greeting)
+                                    .font(.title2)
+                                    .fontWeight(.bold)
+                                Text("\(bodyPart.recoveryTitle) · Day \(RecoveryProfile.dayNumber(since: injuryTime))")
+                                    .font(.subheadline)
+                                    .fontWeight(.semibold)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityElement(children: .combine)
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+
                             weekCard
                                 .listRowBackground(Color.clear)
                                 .listRowSeparator(.hidden)
+
+                            if goal.isEmpty == false {
+                                Label(goal, systemImage: "flag")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                    .listRowBackground(Color.clear)
+                                    .listRowSeparator(.hidden)
+                            }
 
                             if todaysEntry == nil {
                                 recordTodayButton
@@ -53,6 +79,7 @@ struct JournalView: View {
                                     } label: {
                                         entryRow(entry)
                                     }
+                                    .listRowBackground(Color.clear)
                                 }
                                 .onDelete { offsets in
                                     deleteEntries(at: offsets, from: week.entries)
@@ -81,7 +108,7 @@ struct JournalView: View {
                 }
             }
             .background(Theme.background)
-            .navigationTitle(greeting)
+            .navigationTitle("Journal")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     NavigationLink {

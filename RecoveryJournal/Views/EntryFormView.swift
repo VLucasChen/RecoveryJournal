@@ -15,6 +15,8 @@ struct EntryFormView: View {
     let existingEntry: RecoveryEntry?
     let initialDate: Date
 
+    @AppStorage("bodyPart") private var bodyPart = BodyPart.knee
+
     @State private var note = ""
     @State private var painLevel = 5.0
     @State private var mobility = 5.0
@@ -45,7 +47,7 @@ struct EntryFormView: View {
                 Section {
                     ratingControl(value: $mobility, words: RatingWords.mobility(Int(mobility)), low: "0 can't move", high: "10 normal")
                 } header: {
-                    questionHeader("How well can you move it \(dayWord)?")
+                    questionHeader("How well can you \(bodyPart.moveQuestion) \(dayWord)?")
                 }
                 .listRowBackground(Theme.surface)
 
