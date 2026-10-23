@@ -49,17 +49,16 @@ struct SummariesView: View {
                             }
                             .font(.subheadline)
                             .fontWeight(.semibold)
-                            .foregroundStyle(Theme.onGradientButtonText)
+                            .foregroundStyle(Theme.onAccent)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 8)
-                            .background(Color.white, in: RoundedRectangle(cornerRadius: 10))
+                            .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 10))
                         }
                         .buttonStyle(.borderless)
                         .disabled(maker.isMaking)
                     }
-                    .foregroundStyle(.white)
                     .padding(.vertical, 8)
-                    .listRowBackground(Theme.brandGradient)
+                    .listRowBackground(Theme.soft)
                 } footer: {
                     if let problem = maker.automaticProblem {
                         Text(problem)

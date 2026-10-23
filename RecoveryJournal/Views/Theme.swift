@@ -7,13 +7,9 @@ import SwiftUI
 
 enum Theme {
     static let background = Color("AppBackground")
-    static let onGradientButtonText = Color("BrandEnd")
-
-    static let brandGradient = LinearGradient(
-        colors: [Color("BrandStart"), Color("BrandEnd")],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
+    static let soft = Color("Soft")
+    static let surface = Color("Surface")
+    static let onAccent = Color("OnAccent")
 
     static let painIcon = "bolt.fill"
     static let mobilityIcon = "figure.walk"

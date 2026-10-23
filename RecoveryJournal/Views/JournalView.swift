@@ -10,7 +10,6 @@ struct JournalView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \RecoveryEntry.date, order: .reverse) private var entries: [RecoveryEntry]
     @Environment(ReminderRouter.self) private var router
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var isShowingForm = false
     @State private var formEntry: RecoveryEntry?
@@ -35,9 +34,16 @@ struct JournalView: View {
                 } else {
                     List {
                         Section {
-                            weekProgressCard
+                            weekCard
+                                .listRowBackground(Color.clear)
+                                .listRowSeparator(.hidden)
+
+                            if todaysEntry == nil {
+                                recordTodayButton
+                                    .listRowBackground(Color.clear)
+                                    .listRowSeparator(.hidden)
+                            }
                         }
-                        .listRowBackground(Theme.brandGradient)
 
                         ForEach(weeks) { week in
                             Section {
@@ -63,14 +69,19 @@ struct JournalView: View {
                                         Text("\(week.recordedDays) of \(week.daysSoFar) days")
                                     }
                                 }
+                                .font(.subheadline)
+                                .fontWeight(.semibold)
+                                .foregroundStyle(.secondary)
+                                .textCase(nil)
                             }
                         }
                     }
+                    .listStyle(.plain)
                     .scrollContentBackground(.hidden)
                 }
             }
             .background(Theme.background)
-            .navigationTitle("Journal")
+            .navigationTitle(greeting)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     NavigationLink {
@@ -172,126 +183,203 @@ struct JournalView: View {
         return JournalWeek(start: start, entries: thisWeeksEntries)
     }
 
-    @ScaledMetric(relativeTo: .headline) private var ringSize: CGFloat = 68
-
-    private var weekProgress: Double {
-        Double(thisWeek.recordedDays) / Double(max(thisWeek.daysSoFar, 1))
-    }
-
-    private var weekProgressCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 12) {
-                    progressRing
-                    progressText
-                }
-                .accessibilityElement(children: .combine)
-            } else {
-                HStack(spacing: 16) {
-                    progressRing
-                    progressText
-                }
-                .accessibilityElement(children: .combine)
-            }
-
-            if todaysEntry == nil {
-                Button {
-                    startNewEntry()
-                } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Image(systemName: "square.and.pencil")
-                        Text("Record today")
-                    }
-                        .font(.subheadline)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(Theme.onGradientButtonText)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil, alignment: .leading)
-                        .background(Color.white, in: RoundedRectangle(cornerRadius: 10))
-                }
-                .buttonStyle(.borderless)
-            }
+    private var greeting: String {
+        let hour = Calendar.current.component(.hour, from: Date())
+        if hour < 12 {
+            return "Good morning"
+        } else if hour < 18 {
+            return "Good afternoon"
+        } else {
+            return "Good evening"
         }
-        .foregroundStyle(.white)
-        .padding(.vertical, 8)
     }
 
-    private var progressRing: some View {
-        ZStack {
-            Circle()
-                .stroke(Color.white.opacity(0.3), lineWidth: 8)
-            Circle()
-                .trim(from: 0, to: weekProgress)
-                .stroke(Color.white, style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-            Text("\(thisWeek.recordedDays)/\(thisWeek.daysSoFar)")
-                .font(.headline)
-                .minimumScaleFactor(0.5)
-                .padding(8)
+    private var lastWeek: JournalWeek {
+        let start = JournalWeek.calendar.date(byAdding: .day, value: -7, to: thisWeek.start) ?? thisWeek.start
+        let lastWeeksEntries = entries.filter { entry in
+            JournalWeek.startOfWeek(for: entry.date) == start
         }
-        .frame(width: min(ringSize, 120), height: min(ringSize, 120))
+        return JournalWeek(start: start, entries: lastWeeksEntries)
     }
 
-    private var progressText: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("This week")
-                .font(.title3)
-                .fontWeight(.semibold)
-            Text("\(thisWeek.recordedDays) of \(thisWeek.daysSoFar) days recorded")
+    private var painChangeText: String? {
+        guard let now = thisWeek.averagePain, let before = lastWeek.averagePain else {
+            return nil
+        }
+        let change = now - before
+        if abs(change) < 0.05 {
+            return "same as last week"
+        }
+        let direction = change < 0 ? "down" : "up"
+        return "\(direction) \(String(format: "%.1f", abs(change))) on last week"
+    }
+
+    private func entryOn(dayOffset: Int) -> RecoveryEntry? {
+        let day = JournalWeek.calendar.date(byAdding: .day, value: dayOffset, to: thisWeek.start) ?? thisWeek.start
+        return entries.first { entry in
+            Calendar.current.isDate(entry.date, inSameDayAs: day)
+        }
+    }
+
+    private let dayLetters = ["M", "T", "W", "T", "F", "S", "S"]
+
+    private var weekCard: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Average pain this week")
                 .font(.subheadline)
-                .fixedSize(horizontal: false, vertical: true)
+                .fontWeight(.semibold)
+                .foregroundStyle(.secondary)
+
+            if let average = thisWeek.averagePain {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        averageNumber(average)
+                        averageCaption
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        averageNumber(average)
+                        averageCaption
+                    }
+                }
+            } else {
+                Text("No entries yet this week")
+                    .font(.title3)
+                    .fontWeight(.semibold)
+            }
+
+            weekBars
+                .padding(.top, 10)
+
             if todaysEntry != nil {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Image(systemName: "checkmark.circle.fill")
                     Text("Today is recorded")
                 }
-                    .font(.caption)
-                    .fixedSize(horizontal: false, vertical: true)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20)
+        .background(Theme.soft, in: RoundedRectangle(cornerRadius: 26))
     }
 
-    private func entryRow(_ entry: RecoveryEntry) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ViewThatFits(in: .horizontal) {
-                Text(entry.formattedDate)
-                Text(entry.formattedDate.replacingOccurrences(of: ", ", with: "\n"))
+    private func averageNumber(_ average: Double) -> some View {
+        Text(String(format: "%.1f", average))
+            .font(.system(.largeTitle, design: .rounded, weight: .heavy))
+            .foregroundStyle(Color.accentColor)
+    }
+
+    private var averageCaption: some View {
+        Text("/ 10" + (painChangeText.map { text in " · " + text } ?? ""))
+            .font(.subheadline)
+            .fontWeight(.semibold)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var weekBars: some View {
+        HStack(alignment: .bottom, spacing: 8) {
+            ForEach(0..<7) { dayOffset in
+                VStack(spacing: 6) {
+                    dayBar(dayOffset)
+                    Text(dayLetters[dayOffset])
+                        .font(.caption2)
+                        .fontWeight(.bold)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(weekBarsDescription)
+    }
+
+    private func dayBar(_ dayOffset: Int) -> some View {
+        let day = JournalWeek.calendar.date(byAdding: .day, value: dayOffset, to: thisWeek.start) ?? thisWeek.start
+        let entry = entryOn(dayOffset: dayOffset)
+
+        return ZStack(alignment: .bottom) {
+            if let entry {
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color.accentColor.opacity(0.35))
+                    .frame(height: max(8, 64 * CGFloat(entry.painLevel) / 10))
+            } else if Calendar.current.isDateInToday(day) {
+                RoundedRectangle(cornerRadius: 8)
+                    .strokeBorder(Color.accentColor.opacity(0.6), style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
+            } else {
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Theme.surface)
+            }
+        }
+        .frame(height: 64, alignment: .bottom)
+    }
+
+    private var weekBarsDescription: String {
+        var parts: [String] = []
+        let names = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+        for dayOffset in 0..<7 {
+            if let entry = entryOn(dayOffset: dayOffset) {
+                parts.append("\(names[dayOffset]) pain \(entry.painLevel)")
+            }
+        }
+        if parts.isEmpty {
+            return "No entries yet this week"
+        }
+        return "Pain this week: " + parts.joined(separator: ", ")
+    }
+
+    private var recordTodayButton: some View {
+        Button {
+            startNewEntry()
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: "square.and.pencil")
+                Text("Record today")
             }
             .font(.headline)
-
-            if entry.note.isEmpty == false {
-                Text(entry.note)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
-                    ratingChip("Pain", value: entry.painLevel, icon: Theme.painIcon, tone: .forPain(entry.painLevel))
-                    ratingChip("Mobility", value: entry.mobility, icon: Theme.mobilityIcon, tone: .forMobility(entry.mobility))
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    ratingChip("Pain", value: entry.painLevel, icon: Theme.painIcon, tone: .forPain(entry.painLevel))
-                    ratingChip("Mobility", value: entry.mobility, icon: Theme.mobilityIcon, tone: .forMobility(entry.mobility))
-                }
-            }
+            .foregroundStyle(Theme.onAccent)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 16)
+            .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 18))
         }
+        .buttonStyle(.borderless)
     }
 
-    private func ratingChip(_ label: String, value: Int, icon: String, tone: RatingTone) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: icon)
-            Text("\(label) \(value)")
+    @ScaledMetric(relativeTo: .headline) private var painCircleSize: CGFloat = 44
+
+    private func entryRow(_ entry: RecoveryEntry) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            Text("\(entry.painLevel)")
+                .font(.headline)
+                .foregroundStyle(Color.accentColor)
+                .frame(width: min(painCircleSize, 80), height: min(painCircleSize, 80))
+                .background(Theme.soft, in: Circle())
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 4) {
+                ViewThatFits(in: .horizontal) {
+                    Text(entry.formattedDate)
+                    Text(entry.formattedDate.replacingOccurrences(of: ", ", with: "\n"))
+                }
+                .font(.headline)
+
+                if entry.note.isEmpty == false {
+                    Text(entry.note)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+
+                Text("Pain \(entry.painLevel) · Mobility \(entry.mobility)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
-            .font(.caption)
-            .fontWeight(.medium)
-            .foregroundStyle(tone.color)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(tone.color.opacity(0.15), in: RoundedRectangle(cornerRadius: 8))
+        .accessibilityElement(children: .combine)
     }
 
     private func deleteEntries(at offsets: IndexSet, from section: [RecoveryEntry]) {

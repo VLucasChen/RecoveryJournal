@@ -22,8 +22,6 @@ struct EntryFormView: View {
 
     @State private var hasLoadedValues = false
 
-    @ScaledMetric(relativeTo: .headline) private var ratingWidth: CGFloat = 28
-
     @State private var transcriber = SpeechTranscriber()
     @State private var noteBeforeDictation = ""
 
@@ -38,6 +36,20 @@ struct EntryFormView: View {
         NavigationStack {
             Form {
                 Section {
+                    ratingControl(value: $painLevel, words: RatingWords.pain(Int(painLevel)), low: "0 none", high: "10 worst")
+                } header: {
+                    questionHeader("How is the pain \(dayWord)?")
+                }
+                .listRowBackground(Theme.surface)
+
+                Section {
+                    ratingControl(value: $mobility, words: RatingWords.mobility(Int(mobility)), low: "0 can't move", high: "10 normal")
+                } header: {
+                    questionHeader("How well can you move it \(dayWord)?")
+                }
+                .listRowBackground(Theme.surface)
+
+                Section {
                     TextField("Describe your day...", text: $note, axis: .vertical)
                         .lineLimit(4...8)
 
@@ -51,7 +63,7 @@ struct EntryFormView: View {
                         }
                     }
                 } header: {
-                    Text("Description")
+                    questionHeader("Anything to remember?")
                 } footer: {
                     if let errorMessage = transcriber.errorMessage {
                         Text(errorMessage)
@@ -62,32 +74,7 @@ struct EntryFormView: View {
                         Text("\(feelingQuestion) Anything you would want to remember at your next appointment.")
                     }
                 }
-
-                Section {
-                    HStack {
-                        Slider(value: $painLevel, in: 0...10, step: 1)
-                        Text("\(Int(painLevel))")
-                            .font(.headline)
-                            .frame(width: ratingWidth, alignment: .trailing)
-                    }
-                } header: {
-                    Text("Pain level")
-                } footer: {
-                    Text("0 is no pain, 10 is the worst pain you can imagine.")
-                }
-
-                Section {
-                    HStack {
-                        Slider(value: $mobility, in: 0...10, step: 1)
-                        Text("\(Int(mobility))")
-                            .font(.headline)
-                            .frame(width: ratingWidth, alignment: .trailing)
-                    }
-                } header: {
-                    Text("Mobility")
-                } footer: {
-                    Text("0 is unable to move the joint, 10 is moving normally.")
-                }
+                .listRowBackground(Theme.surface)
 
                 Section {
                     DatePicker(
@@ -104,6 +91,7 @@ struct EntryFormView: View {
                         Text("You can record today or an earlier day, but not a future one.")
                     }
                 }
+                .listRowBackground(Theme.surface)
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)
@@ -131,6 +119,49 @@ struct EntryFormView: View {
                 addDictatedText()
             }
         }
+    }
+
+    private func questionHeader(_ text: String) -> some View {
+        Text(text)
+            .font(.headline)
+            .foregroundStyle(Color.primary)
+            .textCase(nil)
+    }
+
+    private func ratingControl(value: Binding<Double>, words: (word: String, detail: String), low: String, high: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text("\(Int(value.wrappedValue))")
+                    .font(.system(.largeTitle, design: .rounded, weight: .heavy))
+                    .foregroundStyle(Color.accentColor)
+                Text(words.word)
+                    .font(.headline)
+            }
+            Text(words.detail)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            Slider(value: value, in: 0...10, step: 1)
+
+            HStack {
+                Text(low)
+                Spacer()
+                Text(high)
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .contain)
+    }
+
+    private var dayWord: String {
+        if Calendar.current.isDateInToday(date) {
+            return "today"
+        }
+        let formatter = DateFormatter()
+        formatter.dateFormat = "EEEE"
+        return "on \(formatter.string(from: date))"
     }
 
     private var feelingQuestion: String {

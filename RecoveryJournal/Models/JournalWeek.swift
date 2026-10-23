@@ -52,6 +52,17 @@ struct JournalWeek: Identifiable {
         return days.count
     }
 
+    var averagePain: Double? {
+        if entries.isEmpty {
+            return nil
+        }
+        var total = 0
+        for entry in entries {
+            total += entry.painLevel
+        }
+        return Double(total) / Double(entries.count)
+    }
+
     var daysSoFar: Int {
         let days = JournalWeek.calendar.dateComponents([.day], from: start, to: Date()).day ?? 0
         return min(days + 1, 7)
