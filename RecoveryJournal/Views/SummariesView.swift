@@ -42,7 +42,7 @@ struct SummariesView: View {
                                 isChoosingPeriod = true
                             }
                         } label: {
-                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            HStack(spacing: 8) {
                                 if maker.isMaking {
                                     ProgressView()
                                         .tint(Theme.onAccent)
