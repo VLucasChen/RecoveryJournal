@@ -45,6 +45,7 @@ struct SummariesView: View {
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
                                 if maker.isMaking {
                                     ProgressView()
+                                        .tint(Theme.onAccent)
                                     Text("Writing your summary...")
                                 } else {
                                     Image(systemName: "plus")
