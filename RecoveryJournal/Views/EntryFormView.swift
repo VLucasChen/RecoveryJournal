@@ -67,14 +67,14 @@ struct EntryFormView: View {
                 Section {
                     ratingControl(value: $painLevel, words: RatingWords.pain(Int(painLevel)), low: "0 none", high: "10 worst")
                 } header: {
-                    questionHeader("How is the pain \(dayWord)?")
+                    questionHeader("How \(isToday ? "is" : "was") the pain \(dayWord)?")
                 }
                 .listRowBackground(Theme.surface)
 
                 Section {
                     ratingControl(value: $mobility, words: RatingWords.mobility(Int(mobility)), low: "0 can't move", high: "10 normal")
                 } header: {
-                    questionHeader("How well can you \(bodyPart.moveQuestion) \(dayWord)?")
+                    questionHeader("How well \(isToday ? "can" : "could") you \(bodyPart.moveQuestion) \(dayWord)?")
                 }
                 .listRowBackground(Theme.surface)
 
@@ -157,8 +157,12 @@ struct EntryFormView: View {
         .accessibilityElement(children: .contain)
     }
 
+    private var isToday: Bool {
+        Calendar.current.isDateInToday(date)
+    }
+
     private var dayWord: String {
-        if Calendar.current.isDateInToday(date) {
+        if isToday {
             return "today"
         }
         let formatter = DateFormatter()
