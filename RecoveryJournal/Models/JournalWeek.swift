@@ -52,6 +52,11 @@ struct JournalWeek: Identifiable {
         return days.count
     }
 
+    var progressText: String {
+        let unit = daysSoFar == 1 ? "day" : "days"
+        return "\(recordedDays) of \(daysSoFar) \(unit)"
+    }
+
     var averagePain: Double? {
         if entries.isEmpty {
             return nil

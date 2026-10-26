@@ -89,11 +89,11 @@ struct JournalView: View {
                                     HStack {
                                         Text(week.title)
                                         Spacer()
-                                        Text("\(week.recordedDays) of \(week.daysSoFar) days")
+                                        Text(week.progressText)
                                     }
                                     VStack(alignment: .leading) {
                                         Text(week.title)
-                                        Text("\(week.recordedDays) of \(week.daysSoFar) days")
+                                        Text(week.progressText)
                                     }
                                 }
                                 .font(.subheadline)
