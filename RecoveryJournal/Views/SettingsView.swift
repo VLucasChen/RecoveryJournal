@@ -47,7 +47,11 @@ struct SettingsView: View {
                 }
                 .environment(\.calendar, JournalWeek.calendar)
 
-                TextField("Your goal", text: $goal, axis: .vertical)
+                Label {
+                    TextField("Your goal", text: $goal, axis: .vertical)
+                } icon: {
+                    Image(systemName: "flag")
+                }
             } header: {
                 Text("My recovery")
             } footer: {
