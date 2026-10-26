@@ -97,6 +97,7 @@ struct SettingsView: View {
                 Toggle(isOn: $remindersEnabled) {
                     Label("Remind me if I miss two days", systemImage: "bell")
                 }
+                .tint(Color.accentColor)
 
                 if notificationsBlocked, let settingsURL = URL(string: UIApplication.openSettingsURLString) {
                     Link("Open iOS Settings", destination: settingsURL)
