@@ -25,31 +25,32 @@ struct JournalView: View {
         NavigationStack {
             Group {
                 if entries.isEmpty {
-                    ContentUnavailableView {
-                        Label("Start your first entry", systemImage: "book.pages")
-                    } description: {
-                        Text("Record how your recovery feels today. It takes less than a minute.")
-                    } actions: {
-                        Button("New entry") {
-                            startNewEntry()
+                    VStack(spacing: 0) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            recoveryHeader
+                            if goal.isEmpty == false {
+                                goalRow
+                            }
                         }
-                        .buttonStyle(.borderedProminent)
+                        .padding(.horizontal, 20)
+                        .padding(.top, 8)
+
+                        ContentUnavailableView {
+                            Label("Start your first entry", systemImage: "book.pages")
+                        } description: {
+                            Text("Record how your recovery feels today. It takes less than a minute.")
+                        } actions: {
+                            Button("New entry") {
+                                startNewEntry()
+                            }
+                            .buttonStyle(.borderedProminent)
+                        }
                     }
                 } else {
                     List {
                         Section {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(greeting)
-                                    .font(.title2)
-                                    .fontWeight(.bold)
-                                Text("\(bodyPart.recoveryTitle) · Day \(RecoveryProfile.dayNumber(since: injuryTime))")
-                                    .font(.subheadline)
-                                    .fontWeight(.semibold)
-                                    .foregroundStyle(.secondary)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .accessibilityElement(children: .combine)
-                            .listRowBackground(Color.clear)
+                            recoveryHeader
+                                .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
 
                             weekCard
@@ -57,9 +58,7 @@ struct JournalView: View {
                                 .listRowSeparator(.hidden)
 
                             if goal.isEmpty == false {
-                                Label(goal, systemImage: "flag")
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
+                                goalRow
                                     .listRowBackground(Color.clear)
                                     .listRowSeparator(.hidden)
                             }
@@ -208,6 +207,26 @@ struct JournalView: View {
             JournalWeek.startOfWeek(for: entry.date) == start
         }
         return JournalWeek(start: start, entries: thisWeeksEntries)
+    }
+
+    private var recoveryHeader: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(greeting)
+                .font(.title2)
+                .fontWeight(.bold)
+            Text("\(bodyPart.recoveryTitle) · Day \(RecoveryProfile.dayNumber(since: injuryTime))")
+                .font(.subheadline)
+                .fontWeight(.semibold)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var goalRow: some View {
+        Label(goal, systemImage: "flag")
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
     }
 
     private var greeting: String {
