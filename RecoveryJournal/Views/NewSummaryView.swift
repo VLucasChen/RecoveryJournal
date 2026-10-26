@@ -25,7 +25,9 @@ struct NewSummaryView: View {
             Form {
                 Section {
                     DatePicker("From", selection: $startDate, in: ...endDate, displayedComponents: .date)
+                        .environment(\.calendar, JournalWeek.calendar)
                     DatePicker("To", selection: $endDate, in: startDate...Date.now, displayedComponents: .date)
+                        .environment(\.calendar, JournalWeek.calendar)
                 } header: {
                     Text("Period")
                 } footer: {

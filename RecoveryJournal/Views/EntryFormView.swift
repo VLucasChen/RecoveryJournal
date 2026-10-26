@@ -85,6 +85,7 @@ struct EntryFormView: View {
                         in: ...Date.now,
                         displayedComponents: .date
                     )
+                    .environment(\.calendar, JournalWeek.calendar)
                 } footer: {
                     if let clashingEntry {
                         Text("\(clashingEntry.formattedDate) already has an entry. Each day keeps one, so choose another day, or open that day from the journal to change it.")

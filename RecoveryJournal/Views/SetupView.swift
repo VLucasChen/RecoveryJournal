@@ -48,6 +48,7 @@ struct SetupView: View {
                     in: ...Date.now,
                     displayedComponents: .date
                 )
+                .environment(\.calendar, JournalWeek.calendar)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18))

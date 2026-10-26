@@ -45,6 +45,7 @@ struct SettingsView: View {
                 ) {
                     Label("Surgery or injury", systemImage: "calendar")
                 }
+                .environment(\.calendar, JournalWeek.calendar)
 
                 TextField("Your goal", text: $goal, axis: .vertical)
             } header: {
