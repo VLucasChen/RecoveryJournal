@@ -15,6 +15,8 @@ struct TrendsView: View {
 
     @State private var range = TrendRange.week
     @State private var isMeasuring = false
+    @State private var touchedDate: Date?
+    @State private var selectedDay: Date?
 
     var body: some View {
         NavigationStack {
@@ -52,6 +54,15 @@ struct TrendsView: View {
             .fullScreenCover(isPresented: $isMeasuring) {
                 MeasureView()
             }
+            .onChange(of: touchedDate) {
+                if let touchedDate {
+                    selectedDay = nearestRecordedDay(to: touchedDate)
+                }
+            }
+            .onChange(of: range) {
+                selectedDay = nil
+            }
+            .sensoryFeedback(.selection, trigger: selectedDay)
         }
     }
 
@@ -221,6 +232,8 @@ struct TrendsView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+
+                selectedDayPanel
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -263,7 +276,14 @@ struct TrendsView: View {
                 .foregroundStyle(by: .value("Measure", "Pain"))
                 .symbolSize(40)
             }
+
+            if let selectedDay {
+                RuleMark(x: .value("Selected day", selectedDay))
+                    .foregroundStyle(Color.secondary.opacity(0.5))
+                    .lineStyle(StrokeStyle(lineWidth: 2))
+            }
         }
+        .chartXSelection(value: $touchedDate)
         .chartForegroundStyleScale(["Pain": Color.accentColor, "Mobility": Theme.chartSecondary])
         .chartYScale(domain: 0...10)
         .chartYAxis {
@@ -281,6 +301,64 @@ struct TrendsView: View {
             }
         }
         .frame(height: dynamicTypeSize.isAccessibilitySize ? 320 : 220)
+    }
+
+    @ViewBuilder
+    private var selectedDayPanel: some View {
+        if let selectedDay, let entry = entry(on: selectedDay) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(entry.formattedDate)
+                    .font(.headline)
+
+                Text("Pain \(entry.painLevel) · Mobility \(entry.mobility)")
+                    .font(.subheadline)
+                    .foregroundStyle(Color.accentColor)
+
+                ForEach(measurements(on: selectedDay)) { measurement in
+                    Text("\(measurement.side.title) shoulder \(measurement.peakText)")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+
+                if entry.note.isEmpty == false {
+                    Text(entry.note)
+                        .font(.subheadline)
+                        .lineLimit(3)
+                }
+
+                NavigationLink {
+                    EntryDetailView(entry: entry)
+                } label: {
+                    Label("Open this day", systemImage: "arrow.right.circle")
+                        .font(.subheadline)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+            .background(Theme.soft, in: RoundedRectangle(cornerRadius: 16))
+        } else {
+            Label("Touch or drag along the chart to see a day.", systemImage: "hand.tap")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func nearestRecordedDay(to date: Date) -> Date? {
+        recordedDays.min { first, second in
+            abs(first.timeIntervalSince(date)) < abs(second.timeIntervalSince(date))
+        }
+    }
+
+    private func entry(on day: Date) -> RecoveryEntry? {
+        entriesInRange.first { entry in
+            startOfDay(entry.date) == day
+        }
+    }
+
+    private func measurements(on day: Date) -> [ROMMeasurement] {
+        measurements.filter { measurement in
+            startOfDay(measurement.date) == day
+        }
     }
 
     private var averagePainCard: some View {
