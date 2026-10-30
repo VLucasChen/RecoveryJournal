@@ -52,7 +52,7 @@ struct MeasurementResultView: View {
                                 Label(issue.explanation, systemImage: "exclamationmark.circle")
                             }
                         }
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Theme.warning)
                     }
                 }
 
@@ -113,7 +113,7 @@ struct MeasurementResultView: View {
 
     private func changeColour(_ reading: Double) -> Color {
         guard let previous, reading - previous.peakAngle >= 1 else { return .primary }
-        return .green
+        return Color.accentColor
     }
 
     private var nothingMeasured: some View {

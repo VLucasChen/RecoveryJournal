@@ -89,7 +89,7 @@ struct MeasureView: View {
 
             Section {
                 Label("Stop if you feel sharp pain. Move only as far as is comfortable. This is not a test to push through.", systemImage: "hand.raised.fill")
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Theme.warning)
             } footer: {
                 Text("The reading is a progress indicator from your phone camera, not a clinical measurement. The video is analysed on this phone as it is filmed and is never saved or sent anywhere.")
             }
@@ -283,7 +283,7 @@ struct MeasureView: View {
         .foregroundStyle(.white)
         .padding()
         .frame(maxWidth: .infinity)
-        .background(Color.orange.opacity(0.9), in: RoundedRectangle(cornerRadius: 16))
+        .background(Theme.warningBanner, in: RoundedRectangle(cornerRadius: 16))
     }
 
     private func banner(_ text: String, systemImage: String) -> some View {

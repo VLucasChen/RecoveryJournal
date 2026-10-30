@@ -54,8 +54,8 @@ struct EntryFormView: View {
                     questionHeader("Anything to remember?")
                 } footer: {
                     if let errorMessage = transcriber.errorMessage {
-                        Text(errorMessage)
-                            .foregroundStyle(.orange)
+                        Label(errorMessage, systemImage: Theme.warningIcon)
+                            .foregroundStyle(Theme.warning)
                     } else if transcriber.isRecording {
                         Text("Listening. Your words appear above as you speak.")
                     } else {
@@ -88,8 +88,8 @@ struct EntryFormView: View {
                     .environment(\.calendar, JournalWeek.calendar)
                 } footer: {
                     if let clashingEntry {
-                        Text("\(clashingEntry.formattedDate) already has an entry. Each day keeps one, so choose another day, or open that day from the journal to change it.")
-                            .foregroundStyle(.orange)
+                        Label("\(clashingEntry.formattedDate) already has an entry. Each day keeps one, so choose another day, or open that day from the journal to change it.", systemImage: Theme.warningIcon)
+                            .foregroundStyle(Theme.warning)
                     } else {
                         Text("You can record today or an earlier day, but not a future one.")
                     }

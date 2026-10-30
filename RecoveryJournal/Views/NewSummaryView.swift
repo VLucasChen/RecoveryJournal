@@ -32,11 +32,11 @@ struct NewSummaryView: View {
                     Text("Period")
                 } footer: {
                     if dayCount > maximumDays {
-                        Text("Choose a period of up to \(maximumDays) days.")
-                            .foregroundStyle(.orange)
+                        Label("Choose a period of up to \(maximumDays) days.", systemImage: Theme.warningIcon)
+                            .foregroundStyle(Theme.warning)
                     } else if entriesInPeriod.isEmpty {
-                        Text("There are no entries between these dates. Choose a period that includes some recorded days.")
-                            .foregroundStyle(.orange)
+                        Label("There are no entries between these dates. Choose a period that includes some recorded days.", systemImage: Theme.warningIcon)
+                            .foregroundStyle(Theme.warning)
                     } else {
                         Text("\(daysText(entriesInPeriod.count)) in this period. Their descriptions and ratings are sent to Google Gemini to write the summary.")
                     }

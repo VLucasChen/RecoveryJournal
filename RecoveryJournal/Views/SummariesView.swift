@@ -71,8 +71,8 @@ struct SummariesView: View {
                 } footer: {
                     Group {
                         if let problem = maker.automaticProblem {
-                            Text(problem)
-                                .foregroundStyle(.orange)
+                            Label(problem, systemImage: Theme.warningIcon)
+                                .foregroundStyle(Theme.warning)
                         } else if entries.isEmpty {
                             Text("Record some entries first, then choose which days to summarise.")
                         } else {
