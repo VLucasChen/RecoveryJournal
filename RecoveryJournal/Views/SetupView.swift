@@ -105,8 +105,7 @@ struct SetupView: View {
                 .font(.subheadline)
                 .fontWeight(.semibold)
                 .foregroundStyle(isSelected ? Theme.onAccent : Color.primary)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity, minHeight: 44)
                 .background(isSelected ? Color.accentColor : Theme.surface, in: Capsule())
         }
         .buttonStyle(.plain)

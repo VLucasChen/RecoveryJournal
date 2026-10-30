@@ -65,14 +65,14 @@ struct EntryFormView: View {
                 .listRowBackground(Theme.surface)
 
                 Section {
-                    ratingControl(value: $painLevel, words: RatingWords.pain(Int(painLevel)), low: "0 none", high: "10 worst")
+                    ratingControl("Pain", value: $painLevel, words: RatingWords.pain(Int(painLevel)), low: "0 none", high: "10 worst")
                 } header: {
                     questionHeader("How \(isToday ? "is" : "was") the pain \(dayWord)?")
                 }
                 .listRowBackground(Theme.surface)
 
                 Section {
-                    ratingControl(value: $mobility, words: RatingWords.mobility(Int(mobility)), low: "0 can't move", high: "10 normal")
+                    ratingControl("Mobility", value: $mobility, words: RatingWords.mobility(Int(mobility)), low: "0 can't move", high: "10 normal")
                 } header: {
                     questionHeader("How well \(isToday ? "can" : "could") you \(bodyPart.moveQuestion) \(dayWord)?")
                 }
@@ -131,7 +131,7 @@ struct EntryFormView: View {
             .textCase(nil)
     }
 
-    private func ratingControl(value: Binding<Double>, words: (word: String, detail: String), low: String, high: String) -> some View {
+    private func ratingControl(_ name: String, value: Binding<Double>, words: (word: String, detail: String), low: String, high: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text("\(Int(value.wrappedValue))")
@@ -140,11 +140,17 @@ struct EntryFormView: View {
                 Text(words.word)
                     .font(.headline)
             }
+            .accessibilityHidden(true)
+
             Text(words.detail)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
 
-            Slider(value: value, in: 0...10, step: 1)
+            Slider(value: value, in: 0...10, step: 1) {
+                Text(name)
+            }
+            .accessibilityValue("\(Int(value.wrappedValue)) out of 10, \(words.word). \(words.detail)")
 
             HStack {
                 Text(low)
