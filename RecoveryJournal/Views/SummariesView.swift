@@ -26,14 +26,14 @@ struct SummariesView: View {
                         Text("For your clinician")
                             .font(.subheadline)
                             .fontWeight(.semibold)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.secondaryText)
                         Text("A short summary of how you have been")
                             .font(.title3)
                             .fontWeight(.bold)
                             .foregroundStyle(Color.accentColor)
                         Text("Pick the days, and AI writes a short summary with every point linked back to what you wrote.")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.secondaryText)
 
                         Button {
                             if entries.isEmpty {
@@ -76,12 +76,14 @@ struct SummariesView: View {
                                 .foregroundStyle(Theme.warning)
                         } else if entries.isEmpty {
                             Text("Record some entries first, then choose which days to summarise.")
+                                .foregroundStyle(Theme.secondaryText)
                         } else {
                             Text("Choose which days to summarise. The summary is written by Google Gemini and saved on this phone.")
+                                .foregroundStyle(Theme.secondaryText)
                         }
                     }
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                 }
                 .listRowSeparator(.hidden)
 
@@ -147,7 +149,7 @@ struct SummariesView: View {
 
                 Text(summary.overview)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .lineLimit(2)
             }
         }

@@ -209,7 +209,7 @@ struct JournalView: View {
             Text("\(bodyPart.recoveryTitle) · Day \(RecoveryProfile.dayNumber(since: injuryTime))")
                 .font(.subheadline)
                 .fontWeight(.semibold)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -218,7 +218,7 @@ struct JournalView: View {
     private var goalRow: some View {
         Label(goal, systemImage: "flag")
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Theme.secondaryText)
     }
 
     private var greeting: String {
@@ -266,7 +266,7 @@ struct JournalView: View {
             Text("Average pain this week")
                 .font(.subheadline)
                 .fontWeight(.semibold)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
 
             if let average = thisWeek.averagePain {
                 ViewThatFits(in: .horizontal) {
@@ -297,7 +297,7 @@ struct JournalView: View {
                     Text("Today is recorded")
                 }
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
             }
@@ -325,7 +325,7 @@ struct JournalView: View {
         Text("/ 10" + (painChangeText.map { text in " · " + text } ?? ""))
             .font(.subheadline)
             .fontWeight(.semibold)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Theme.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -337,7 +337,7 @@ struct JournalView: View {
                     Text(dayLetters[dayOffset])
                         .font(.caption2)
                         .fontWeight(.bold)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -416,7 +416,7 @@ struct JournalView: View {
         }
         .font(.subheadline)
         .fontWeight(.semibold)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Theme.secondaryText)
         .padding(.top, 16)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
@@ -441,13 +441,13 @@ struct JournalView: View {
                 if entry.note.isEmpty == false {
                     Text(entry.note)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                         .lineLimit(1)
                 }
 
                 Text("Pain \(entry.painLevel) · Mobility \(entry.mobility)")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             }
         }
         .accessibilityElement(children: .combine)

@@ -59,8 +59,10 @@ struct EntryFormView: View {
                             .foregroundStyle(Theme.warning)
                     } else if transcriber.isRecording {
                         Text("Listening. Your words appear above as you speak.")
+                            .foregroundStyle(Theme.secondaryText)
                     } else {
                         Text("\(feelingQuestion) Anything you would want to remember at your next appointment.")
+                            .foregroundStyle(Theme.secondaryText)
                     }
                 }
                 .listRowBackground(Theme.surface)
@@ -93,6 +95,7 @@ struct EntryFormView: View {
                             .foregroundStyle(Theme.warning)
                     } else {
                         Text("You can record today or an earlier day, but not a future one.")
+                            .foregroundStyle(Theme.secondaryText)
                     }
                 }
                 .listRowBackground(Theme.surface)
@@ -156,7 +159,7 @@ struct EntryFormView: View {
 
             Text(words.detail)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .accessibilityHidden(true)
 
             Slider(value: value, in: 0...10, step: 1) {
@@ -170,7 +173,7 @@ struct EntryFormView: View {
                 Text(high)
             }
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Theme.secondaryText)
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .contain)

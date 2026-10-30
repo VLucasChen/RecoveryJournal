@@ -32,7 +32,7 @@ struct SetupView: View {
                     .fontWeight(.heavy)
 
                 Text("So the journal talks about your recovery, not anyone's.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
 
                 question("What are you recovering?")
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 10)], alignment: .leading, spacing: 10) {
@@ -60,11 +60,11 @@ struct SetupView: View {
                     .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18))
                 Text("Optional. You can change all of this later in Settings.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
 
                 Label("No name and no account. Everything stays on this phone.", systemImage: "lock")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .padding(.top, 14)
             }
             .padding(.horizontal, 22)

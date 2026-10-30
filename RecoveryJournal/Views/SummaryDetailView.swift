@@ -20,6 +20,7 @@ struct SummaryDetailView: View {
                 Text(summary.overview)
             } header: {
                 Label("Overview", systemImage: "sparkles")
+                    .foregroundStyle(Theme.secondaryText)
             }
             .listRowBackground(Theme.surface)
 
@@ -54,6 +55,7 @@ struct SummaryDetailView: View {
             Section {
             } footer: {
                 Text("Written by AI from your entries. Tap a point to see the days it came from, with the words it is based on highlighted, so you can check it against what you wrote. Talk to your clinician about anything important.")
+                    .foregroundStyle(Theme.secondaryText)
             }
             .listRowBackground(Theme.surface)
         }
@@ -97,14 +99,14 @@ struct SummaryDetailView: View {
 
                 Text(sourceCountText(point.sources.count))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             }
 
             Spacer()
 
             Image(systemName: expandedPoints.contains(point.id) ? "chevron.up" : "chevron.down")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .accessibilityHidden(true)
         }
     }
@@ -113,7 +115,7 @@ struct SummaryDetailView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(dayText(entry.date))
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
 
             if source.quote.isEmpty {
                 Text("From the ratings that day: pain \(entry.painLevel), mobility \(entry.mobility)")
@@ -127,7 +129,7 @@ struct SummaryDetailView: View {
                     .italic()
                 Text("This entry has been edited since the summary was written.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             }
         }
     }
@@ -136,7 +138,7 @@ struct SummaryDetailView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(dayText(source.entryDate))
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
 
             if source.quote.isEmpty == false {
                 Text("\"\(source.quote)\"")
@@ -146,7 +148,7 @@ struct SummaryDetailView: View {
 
             Text("This entry has since been deleted.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
         }
     }
 

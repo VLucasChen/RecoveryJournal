@@ -73,6 +73,7 @@ struct MeasureView: View {
                 .pickerStyle(.segmented)
             } header: {
                 Text("Which shoulder are you measuring?")
+                    .foregroundStyle(Theme.secondaryText)
             }
 
             if hasSeenInstructions && isShowingFullInstructions == false {
@@ -92,6 +93,7 @@ struct MeasureView: View {
                     .foregroundStyle(Theme.warning)
             } footer: {
                 Text("The reading is a progress indicator from your phone camera, not a clinical measurement. The video is analysed on this phone as it is filmed and is never saved or sent anywhere.")
+                    .foregroundStyle(Theme.secondaryText)
             }
         }
         .scrollContentBackground(.hidden)
@@ -123,6 +125,7 @@ struct MeasureView: View {
             numbered(4, "Turn the volume up. The app tells you each step out loud, since the screen is hard to read from there.")
         } header: {
             Text("Set up")
+                .foregroundStyle(Theme.secondaryText)
         }
     }
 
@@ -135,6 +138,7 @@ struct MeasureView: View {
             numbered(5, "Do this three times. The app counts each one and finishes by itself.")
         } header: {
             Text("The movement")
+                .foregroundStyle(Theme.secondaryText)
         }
     }
 

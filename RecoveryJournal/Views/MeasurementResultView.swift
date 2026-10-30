@@ -31,7 +31,7 @@ struct MeasurementResultView: View {
                         .foregroundStyle(Color.accentColor)
                     Text("\(side.title) shoulder, raised out to the side")
                         .font(.headline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
                 .accessibilityElement(children: .combine)
 
@@ -58,7 +58,7 @@ struct MeasurementResultView: View {
 
                 Text("A progress indicator from your phone camera, not a clinical measurement. Compare it with your own earlier readings rather than with a clinic's.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             }
             .padding()
         }
@@ -142,7 +142,7 @@ struct MeasurementResultView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(caption)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
             content()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()

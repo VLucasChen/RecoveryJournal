@@ -32,12 +32,14 @@ struct NewSummaryView: View {
                         .environment(\.calendar, JournalWeek.calendar)
                 } header: {
                     Text("Period")
+                        .foregroundStyle(Theme.secondaryText)
                 } footer: {
                     if let periodProblem {
                         Label(periodProblem, systemImage: Theme.warningIcon)
                             .foregroundStyle(Theme.warning)
                     } else {
                         Text("\(daysText(entriesInPeriod.count)) in this period. Their descriptions and ratings are sent to Google Gemini to write the summary.")
+                            .foregroundStyle(Theme.secondaryText)
                     }
                 }
                 .listRowBackground(Theme.surface)

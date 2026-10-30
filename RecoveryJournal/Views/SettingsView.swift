@@ -56,31 +56,38 @@ struct SettingsView: View {
                 }
             } header: {
                 Text("My recovery")
+                    .foregroundStyle(Theme.secondaryText)
             } footer: {
                 Text("The journal uses these to say which day of your recovery it is and to word its questions. They stay on this phone.")
+                    .foregroundStyle(Theme.secondaryText)
             }
             .listRowBackground(Theme.surface)
 
             Section {
                 LabeledContent {
                     Text("\(entries.count)")
+                        .foregroundStyle(Theme.secondaryText)
                 } label: {
                     Label("Entries recorded", systemImage: "book.pages")
                 }
                 LabeledContent {
                     Text("\(summaries.count)")
+                        .foregroundStyle(Theme.secondaryText)
                 } label: {
                     Label("Summaries saved", systemImage: "doc.text")
                 }
                 LabeledContent {
                     Text("\(measurements.count)")
+                        .foregroundStyle(Theme.secondaryText)
                 } label: {
                     Label("Shoulder measurements", systemImage: "figure.arms.open")
                 }
             } header: {
                 Text("Your data")
+                    .foregroundStyle(Theme.secondaryText)
             } footer: {
                 Text("Your entries, summaries and measurements are stored only on this phone, and there is no account. Shoulder measurements keep only the angles, never the video. Nothing leaves the phone unless you share or export it yourself, or a summary is made, which sends that period's descriptions and ratings to Google Gemini to write it.")
+                    .foregroundStyle(Theme.secondaryText)
             }
             .listRowBackground(Theme.surface)
 
@@ -94,8 +101,10 @@ struct SettingsView: View {
                 }
             } header: {
                 Text("Summaries")
+                    .foregroundStyle(Theme.secondaryText)
             } footer: {
                 Text(scheduleExplanation)
+                    .foregroundStyle(Theme.secondaryText)
             }
             .listRowBackground(Theme.surface)
 
@@ -111,14 +120,17 @@ struct SettingsView: View {
                 }
             } header: {
                 Text("Reminders")
+                    .foregroundStyle(Theme.secondaryText)
             } footer: {
                 Text(reminderExplanation)
+                    .foregroundStyle(Theme.secondaryText)
             }
             .listRowBackground(Theme.surface)
 
             Section {
                 LabeledContent {
                     Text(dictationStatus.title)
+                        .foregroundStyle(Theme.secondaryText)
                 } label: {
                     Label("Dictation", systemImage: "mic")
                 }
@@ -128,8 +140,10 @@ struct SettingsView: View {
                 }
             } header: {
                 Text("Voice input")
+                    .foregroundStyle(Theme.secondaryText)
             } footer: {
                 Text(dictationStatus.explanation)
+                    .foregroundStyle(Theme.secondaryText)
             }
             .listRowBackground(Theme.surface)
 
@@ -143,6 +157,7 @@ struct SettingsView: View {
                 .disabled(entries.isEmpty)
             } footer: {
                 Text("Saves every entry as a spreadsheet you can open in Numbers or Excel, or send to your clinician.")
+                    .foregroundStyle(Theme.secondaryText)
             }
             .listRowBackground(Theme.surface)
 
@@ -154,6 +169,7 @@ struct SettingsView: View {
                 .disabled(entries.isEmpty && summaries.isEmpty && measurements.isEmpty)
             } footer: {
                 Text("This removes every entry, summary and measurement from this phone. It cannot be undone.")
+                    .foregroundStyle(Theme.secondaryText)
             }
             .listRowBackground(Theme.surface)
 

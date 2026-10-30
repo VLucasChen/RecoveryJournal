@@ -79,20 +79,20 @@ struct TrendsView: View {
                     measurementChart
                     Text("Each point is the highest reading that day. The bar behind it shows the range across that day's repetitions.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 } else {
                     Text("Measure again on another day and the change will be charted here.")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
             } else if measurements.isEmpty {
                 Text("Measure how far you can raise your arm out to the side, using the front camera. Nothing is filmed or saved, only the angle.")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             } else {
                 Text("No measurements in the \(range.title.lowercased()). Choose All to see earlier ones.")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             }
 
             Button {
@@ -228,7 +228,7 @@ struct TrendsView: View {
             } else {
                 Text(chartedSpan)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
 
                 chart
                     .accessibilityElement(children: .ignore)
@@ -242,7 +242,7 @@ struct TrendsView: View {
                 if hasSkippedDays {
                     Text("A dashed line crosses days with no entry.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
 
                 selectedDayPanel
@@ -329,7 +329,7 @@ struct TrendsView: View {
                 ForEach(measurements(on: selectedDay)) { measurement in
                     Text("\(measurement.side.title) shoulder \(measurement.peakText)")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
 
                 if entry.note.isEmpty == false {
@@ -352,7 +352,7 @@ struct TrendsView: View {
             Label("Touch or drag along the chart to see a day.", systemImage: "hand.tap")
                 .accessibilityHidden(true)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
         }
     }
 
@@ -413,7 +413,7 @@ struct TrendsView: View {
 
             Text(detail)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
@@ -424,7 +424,7 @@ struct TrendsView: View {
         VStack(alignment: .leading, spacing: 4) {
             Label {
                 Text(label)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             } icon: {
                 Image(systemName: icon)
                     .foregroundStyle(color)

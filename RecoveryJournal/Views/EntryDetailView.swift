@@ -21,7 +21,7 @@ struct EntryDetailView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Description")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                         .accessibilityAddTraits(.isHeader)
                     descriptionCard
                 }
@@ -29,7 +29,7 @@ struct EntryDetailView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Ratings for this day")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                         .accessibilityAddTraits(.isHeader)
                     if dynamicTypeSize.isAccessibilitySize {
                         VStack(spacing: 12) {
@@ -48,7 +48,7 @@ struct EntryDetailView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Shoulder movement measured this day")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.secondaryText)
                             .accessibilityAddTraits(.isHeader)
                         ForEach(measurementsThatDay) { measurement in
                             measurementCard(measurement)
@@ -83,7 +83,7 @@ struct EntryDetailView: View {
         VStack(alignment: .leading, spacing: 4) {
             Label("\(measurement.side.title) shoulder", systemImage: "figure.arms.open")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
 
             Text(measurement.peakText)
                 .font(.largeTitle)
@@ -92,7 +92,7 @@ struct EntryDetailView: View {
 
             Text(measurement.repetitionsText)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
@@ -122,7 +122,7 @@ struct EntryDetailView: View {
         VStack(alignment: .leading) {
             if entry.note.isEmpty {
                 Text("No description was recorded for this day.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             } else {
                 Text(entry.note)
             }
@@ -141,7 +141,7 @@ struct EntryDetailView: View {
         VStack(alignment: .leading, spacing: 4) {
             Label(label, systemImage: icon)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
 
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text("\(value)")
@@ -150,12 +150,12 @@ struct EntryDetailView: View {
 
                 Text("/ 10")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             }
 
             Text(meaning)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()

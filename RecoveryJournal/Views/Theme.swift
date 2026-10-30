@@ -11,6 +11,7 @@ enum Theme {
     static let surface = Color("Surface")
     static let onAccent = Color("OnAccent")
     static let chartSecondary = Color("ChartSecondary")
+    static let secondaryText = Color("SecondaryText")
     static let warning = Color("Warning")
     static let warningBanner = Color("WarningBanner")
     static let warningIcon = "exclamationmark.triangle.fill"
