@@ -57,9 +57,6 @@ struct AboutView: View {
                     "The weekly lab tasks are the basis for the way the views, data and navigation are written."
                 )
                 acknowledgement(
-                    "An AI coding assistant used during development to write and review code with me, and to test it in the simulator."
-                )
-                acknowledgement(
                     "Third-party libraries",
                     "None. No Swift packages are used."
                 )
