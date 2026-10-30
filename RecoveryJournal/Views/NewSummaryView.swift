@@ -31,11 +31,8 @@ struct NewSummaryView: View {
                 } header: {
                     Text("Period")
                 } footer: {
-                    if dayCount > maximumDays {
-                        Label("Choose a period of up to \(maximumDays) days.", systemImage: Theme.warningIcon)
-                            .foregroundStyle(Theme.warning)
-                    } else if entriesInPeriod.isEmpty {
-                        Label("There are no entries between these dates. Choose a period that includes some recorded days.", systemImage: Theme.warningIcon)
+                    if let periodProblem {
+                        Label(periodProblem, systemImage: Theme.warningIcon)
                             .foregroundStyle(Theme.warning)
                     } else {
                         Text("\(daysText(entriesInPeriod.count)) in this period. Their descriptions and ratings are sent to Google Gemini to write the summary.")
@@ -81,12 +78,26 @@ struct NewSummaryView: View {
                     }
                 }
             }
+            .onChange(of: periodProblem) {
+                if let periodProblem {
+                    AccessibilityNotification.Announcement(periodProblem).post()
+                }
+            }
             .alert("Not enough to summarise", isPresented: $isShowingNotEnough) {
                 Button("OK", role: .cancel) { }
             } message: {
                 Text(notEnoughMessage)
             }
         }
+    }
+
+    private var periodProblem: String? {
+        if dayCount > maximumDays {
+            return "Choose a period of up to \(maximumDays) days."
+        } else if entriesInPeriod.isEmpty {
+            return "There are no entries between these dates. Choose a period that includes some recorded days."
+        }
+        return nil
     }
 
     private var notEnoughMessage: String {

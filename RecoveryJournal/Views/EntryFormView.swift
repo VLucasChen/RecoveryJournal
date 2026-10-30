@@ -122,6 +122,16 @@ struct EntryFormView: View {
             .onChange(of: transcriber.transcript) {
                 addDictatedText()
             }
+            .onChange(of: clashingEntry?.id) {
+                if let clashingEntry {
+                    AccessibilityNotification.Announcement("\(clashingEntry.formattedDate) already has an entry. Choose another day.").post()
+                }
+            }
+            .onChange(of: transcriber.errorMessage) {
+                if let errorMessage = transcriber.errorMessage {
+                    AccessibilityNotification.Announcement(errorMessage).post()
+                }
+            }
         }
     }
 
