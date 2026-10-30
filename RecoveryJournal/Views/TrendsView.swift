@@ -101,6 +101,7 @@ struct TrendsView: View {
                 Label("Measure now", systemImage: "camera.viewfinder")
             }
             .buttonStyle(.borderedProminent)
+            .accessibilityHint("Opens the front camera to measure how far you can raise your arm.")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
@@ -118,6 +119,7 @@ struct TrendsView: View {
                 .lineStyle(StrokeStyle(lineWidth: 10, lineCap: .round))
                 .foregroundStyle(by: .value("Shoulder", day.side.title + " shoulder"))
                 .opacity(0.25)
+                .accessibilityHidden(true)
 
                 LineMark(
                     x: .value("Day", day.date),
@@ -125,6 +127,7 @@ struct TrendsView: View {
                     series: .value("Side", day.side.rawValue)
                 )
                 .foregroundStyle(by: .value("Shoulder", day.side.title + " shoulder"))
+                .accessibilityHidden(true)
 
                 PointMark(
                     x: .value("Day", day.date),
@@ -132,6 +135,8 @@ struct TrendsView: View {
                 )
                 .foregroundStyle(by: .value("Shoulder", day.side.title + " shoulder"))
                 .symbolSize(60)
+                .accessibilityLabel(dayText(day.date))
+                .accessibilityValue("\(day.side.title) shoulder, highest \(Int(day.peak.rounded())) degrees")
             }
         }
         .chartForegroundStyleScale(["Left shoulder": Theme.chartSecondary, "Right shoulder": Color.accentColor])
@@ -251,6 +256,7 @@ struct TrendsView: View {
                 )
                 .foregroundStyle(by: .value("Measure", segment.measure))
                 .lineStyle(StrokeStyle(lineWidth: lineWidth(for: segment), dash: segment.skipsDays ? [5, 4] : []))
+                .accessibilityHidden(true)
 
                 LineMark(
                     x: .value("Day", segment.endDay),
@@ -259,6 +265,7 @@ struct TrendsView: View {
                 )
                 .foregroundStyle(by: .value("Measure", segment.measure))
                 .lineStyle(StrokeStyle(lineWidth: lineWidth(for: segment), dash: segment.skipsDays ? [5, 4] : []))
+                .accessibilityHidden(true)
             }
 
             ForEach(entriesInRange) { entry in
@@ -268,6 +275,8 @@ struct TrendsView: View {
                 )
                 .foregroundStyle(by: .value("Measure", "Mobility"))
                 .symbolSize(120)
+                .accessibilityLabel(dayText(entry.date))
+                .accessibilityValue("Mobility \(entry.mobility) out of 10")
 
                 PointMark(
                     x: .value("Day", startOfDay(entry.date)),
@@ -275,6 +284,8 @@ struct TrendsView: View {
                 )
                 .foregroundStyle(by: .value("Measure", "Pain"))
                 .symbolSize(40)
+                .accessibilityLabel(dayText(entry.date))
+                .accessibilityValue("Pain \(entry.painLevel) out of 10")
             }
 
             if let selectedDay {
@@ -405,6 +416,7 @@ struct TrendsView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20))
+        .accessibilityElement(children: .combine)
     }
 
     private var entriesInRange: [RecoveryEntry] {

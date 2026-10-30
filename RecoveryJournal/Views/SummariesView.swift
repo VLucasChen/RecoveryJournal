@@ -49,6 +49,7 @@ struct SummariesView: View {
                                     Text("Writing your summary...")
                                 } else {
                                     Image(systemName: "plus")
+                                        .accessibilityHidden(true)
                                     Text("New summary")
                                 }
                             }
@@ -124,6 +125,7 @@ struct SummariesView: View {
     private func summaryRow(_ summary: RecoverySummary) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: "doc.text.fill")
+                .accessibilityHidden(true)
                 .font(.title3)
                 .foregroundStyle(Color.accentColor)
                 .frame(width: 40, height: 40)
@@ -136,6 +138,7 @@ struct SummariesView: View {
                 if summary.wasAutomatic {
                     HStack(spacing: 4) {
                         Image(systemName: "clock.arrow.circlepath")
+                            .accessibilityHidden(true)
                         Text("Made automatically")
                     }
                     .font(.caption)

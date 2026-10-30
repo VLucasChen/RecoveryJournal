@@ -22,6 +22,7 @@ struct EntryDetailView: View {
                     Text("Description")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                        .accessibilityAddTraits(.isHeader)
                     descriptionCard
                 }
 
@@ -29,6 +30,7 @@ struct EntryDetailView: View {
                     Text("Ratings for this day")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                        .accessibilityAddTraits(.isHeader)
                     if dynamicTypeSize.isAccessibilitySize {
                         VStack(spacing: 12) {
                             painCard
@@ -47,6 +49,7 @@ struct EntryDetailView: View {
                         Text("Shoulder movement measured this day")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
+                            .accessibilityAddTraits(.isHeader)
                         ForEach(measurementsThatDay) { measurement in
                             measurementCard(measurement)
                         }
@@ -94,6 +97,7 @@ struct EntryDetailView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20))
+        .accessibilityElement(children: .combine)
     }
 
     private var painCard: some View {
@@ -156,6 +160,9 @@ struct EntryDetailView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue("\(value) out of 10. \(meaning).")
     }
 }
 

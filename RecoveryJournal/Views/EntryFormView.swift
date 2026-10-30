@@ -50,6 +50,7 @@ struct EntryFormView: View {
                             Label("Dictate", systemImage: "mic")
                         }
                     }
+                    .accessibilityHint(transcriber.isRecording ? "Stops listening. The words so far stay in the description." : "Types what you say into the description.")
                 } header: {
                     questionHeader("Anything to remember?")
                 } footer: {
@@ -129,6 +130,7 @@ struct EntryFormView: View {
             .font(.headline)
             .foregroundStyle(Color.primary)
             .textCase(nil)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private func ratingControl(_ name: String, value: Binding<Double>, words: (word: String, detail: String), low: String, high: String) -> some View {

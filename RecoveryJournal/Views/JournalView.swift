@@ -82,6 +82,7 @@ struct JournalView: View {
                                     } label: {
                                         entryRow(entry)
                                     }
+                                    .accessibilityHint("Opens this day's entry.")
                                     .listRowBackground(Color.clear)
                                 }
                                 .onDelete { offsets in
@@ -102,6 +103,7 @@ struct JournalView: View {
                         SettingsView()
                     } label: {
                         Image(systemName: "slider.horizontal.3")
+                            .accessibilityLabel("Settings")
                     }
                 }
 
@@ -111,6 +113,8 @@ struct JournalView: View {
                     } label: {
                         Image(systemName: "plus")
                     }
+                    .accessibilityLabel("New entry")
+                    .accessibilityHint(todaysEntry == nil ? "Records how today went." : "Today is recorded. Choose to edit it or fill in an earlier day.")
                 }
             }
             .confirmationDialog(
@@ -275,6 +279,8 @@ struct JournalView: View {
                         averageCaption
                     }
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(spokenAverage(average))
             } else {
                 Text("No entries yet this week")
                     .font(.title3)
@@ -287,6 +293,7 @@ struct JournalView: View {
             if todaysEntry != nil {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Image(systemName: "checkmark.circle.fill")
+                        .accessibilityHidden(true)
                     Text("Today is recorded")
                 }
                 .font(.caption)
@@ -304,6 +311,14 @@ struct JournalView: View {
         Text(String(format: "%.1f", average))
             .font(.system(.largeTitle, design: .rounded, weight: .heavy))
             .foregroundStyle(Color.accentColor)
+    }
+
+    private func spokenAverage(_ average: Double) -> String {
+        let number = String(format: "%.1f", average) + " out of 10"
+        if let painChangeText {
+            return number + ", " + painChangeText
+        }
+        return number
     }
 
     private var averageCaption: some View {
@@ -371,6 +386,7 @@ struct JournalView: View {
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: "square.and.pencil")
+                    .accessibilityHidden(true)
                 Text("Record today")
             }
             .font(.headline)
@@ -381,6 +397,7 @@ struct JournalView: View {
             .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 18))
         }
         .buttonStyle(.borderless)
+        .accessibilityHint("Opens a new entry for today.")
     }
 
     @ScaledMetric(relativeTo: .headline) private var painCircleSize: CGFloat = 44

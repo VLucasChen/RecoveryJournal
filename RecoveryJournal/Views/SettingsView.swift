@@ -102,6 +102,7 @@ struct SettingsView: View {
                     Label("Remind me if I miss two days", systemImage: "bell")
                 }
                 .tint(Color.accentColor)
+                .accessibilityHint("Sends one notification when two days pass without an entry.")
 
                 if notificationsBlocked, let settingsURL = URL(string: UIApplication.openSettingsURLString) {
                     Link("Open iOS Settings", destination: settingsURL)
@@ -147,6 +148,7 @@ struct SettingsView: View {
                 Button("Delete everything", role: .destructive) {
                     isConfirmingDelete = true
                 }
+                .accessibilityHint("Asks you to confirm before anything is deleted.")
                 .disabled(entries.isEmpty && summaries.isEmpty && measurements.isEmpty)
             } footer: {
                 Text("This removes every entry, summary and measurement from this phone. It cannot be undone.")

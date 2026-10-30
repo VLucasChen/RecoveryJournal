@@ -31,6 +31,8 @@ struct SummaryDetailView: View {
                         pointRow(point)
                     }
                     .foregroundStyle(.primary)
+                    .accessibilityValue(expandedPoints.contains(point.id) ? "Expanded" : "Collapsed")
+                    .accessibilityHint(expandedPoints.contains(point.id) ? "Hides the days this point came from." : "Shows the days this point came from, with the words it is based on.")
 
                     if expandedPoints.contains(point.id) {
                         ForEach(point.sources) { source in
@@ -67,6 +69,7 @@ struct SummaryDetailView: View {
                     preview: SharePreview("Recovery summary, \(summary.periodText)")
                 ) {
                     Image(systemName: "square.and.arrow.up")
+                        .accessibilityLabel("Share summary")
                 }
             }
         }
@@ -102,6 +105,7 @@ struct SummaryDetailView: View {
             Image(systemName: expandedPoints.contains(point.id) ? "chevron.up" : "chevron.down")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
         }
     }
 

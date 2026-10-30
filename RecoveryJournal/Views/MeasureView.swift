@@ -109,6 +109,7 @@ struct MeasureView: View {
                     .padding(.vertical, 6)
             }
             .buttonStyle(.borderedProminent)
+            .accessibilityHint("Turns on the front camera. Stand back so your upper body is in view.")
             .padding()
             .background(.bar)
         }
