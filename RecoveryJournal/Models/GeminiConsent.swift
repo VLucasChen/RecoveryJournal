@@ -1,0 +1,14 @@
+//
+//  GeminiConsent.swift
+//  RecoveryJournal
+//
+
+import Foundation
+
+enum GeminiConsent {
+    static let storageKey = "agreedToGemini"
+
+    static let title = "Send these days to Google Gemini?"
+
+    static let message = "To write a summary, the descriptions and ratings of the days you choose are sent to Google Gemini through a small server made for this app. No name or account is sent. Google's terms apply to what it receives, and on the free tier Google may keep it to improve its services. You are asked once. Delete everything in Settings also takes this back."
+}

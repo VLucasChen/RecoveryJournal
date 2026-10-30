@@ -15,6 +15,8 @@ struct NewSummaryView: View {
     @State private var startDate = Calendar.current.date(byAdding: .day, value: -6, to: Date()) ?? Date()
     @State private var endDate = Date()
     @State private var isShowingNotEnough = false
+    @State private var isAskingConsent = false
+    @AppStorage(GeminiConsent.storageKey) private var agreedToGemini = false
 
     let onSummarise: (Date, Date) -> Void
 
@@ -69,14 +71,26 @@ struct NewSummaryView: View {
 
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Summarise") {
-                        if canSummarise {
+                        if canSummarise == false {
+                            isShowingNotEnough = true
+                        } else if agreedToGemini {
                             onSummarise(startDate, endDate)
                             dismiss()
                         } else {
-                            isShowingNotEnough = true
+                            isAskingConsent = true
                         }
                     }
                 }
+            }
+            .alert(GeminiConsent.title, isPresented: $isAskingConsent) {
+                Button("Send") {
+                    agreedToGemini = true
+                    onSummarise(startDate, endDate)
+                    dismiss()
+                }
+                Button("Cancel", role: .cancel) { }
+            } message: {
+                Text(GeminiConsent.message)
             }
             .onChange(of: periodProblem) {
                 if let periodProblem {

@@ -18,8 +18,10 @@ struct SettingsView: View {
     @AppStorage("bodyPart") private var bodyPart = BodyPart.knee
     @AppStorage("injuryDate") private var injuryTime = Date.now.timeIntervalSince1970
     @AppStorage("goal") private var goal = ""
+    @AppStorage(GeminiConsent.storageKey) private var agreedToGemini = false
 
     @State private var isConfirmingDelete = false
+    @State private var isAskingConsent = false
     @State private var dictationStatus = DictationStatus.current()
     @State private var notificationsBlocked = false
 
@@ -180,6 +182,21 @@ struct SettingsView: View {
                 dictationStatus = DictationStatus.current()
             }
         }
+        .onChange(of: schedule) {
+            if schedule != .off && agreedToGemini == false {
+                isAskingConsent = true
+            }
+        }
+        .alert(GeminiConsent.title, isPresented: $isAskingConsent) {
+            Button("Allow") {
+                agreedToGemini = true
+            }
+            Button("Cancel", role: .cancel) {
+                schedule = .off
+            }
+        } message: {
+            Text(GeminiConsent.message)
+        }
         .confirmationDialog(
             "Delete everything?",
             isPresented: $isConfirmingDelete,
@@ -246,6 +263,8 @@ struct SettingsView: View {
         for measurement in measurements {
             modelContext.delete(measurement)
         }
+        agreedToGemini = false
+        schedule = .off
     }
 }
 

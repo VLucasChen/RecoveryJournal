@@ -16,6 +16,7 @@ struct RootView: View {
     @AppStorage("summarySchedule") private var schedule = SummarySchedule.off
     @AppStorage("remindersEnabled") private var remindersEnabled = false
     @AppStorage("hasSetUp") private var hasSetUp = false
+    @AppStorage(GeminiConsent.storageKey) private var agreedToGemini = false
 
     @Environment(ReminderRouter.self) private var router
 
@@ -49,7 +50,9 @@ struct RootView: View {
         .onChange(of: scenePhase, initial: true) {
             if scenePhase == .active {
                 Task {
-                    await maker.makeIfDue(schedule: schedule, entries: entries, summaries: summaries, in: modelContext)
+                    if agreedToGemini {
+                        await maker.makeIfDue(schedule: schedule, entries: entries, summaries: summaries, in: modelContext)
+                    }
                     await ReminderScheduler.reschedule(entries: entries, enabled: remindersEnabled)
                 }
             }
