@@ -152,6 +152,15 @@ struct SettingsView: View {
                 Text("This removes every entry, summary and measurement from this phone. It cannot be undone.")
             }
             .listRowBackground(Theme.surface)
+
+            Section {
+                NavigationLink {
+                    AboutView()
+                } label: {
+                    Label("About Recovery Journal", systemImage: "info.circle")
+                }
+            }
+            .listRowBackground(Theme.surface)
         }
         .scrollContentBackground(.hidden)
         .background(Theme.background)
