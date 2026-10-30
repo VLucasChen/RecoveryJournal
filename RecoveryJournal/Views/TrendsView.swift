@@ -231,6 +231,13 @@ struct TrendsView: View {
                     .foregroundStyle(.secondary)
 
                 chart
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Pain and mobility chart, \(chartedSpan)")
+                    .accessibilityValue(spokenSelectedDay)
+                    .accessibilityHint("Swipe up or down to move from day to day.")
+                    .accessibilityAdjustableAction { direction in
+                        moveSelectedDay(direction)
+                    }
 
                 if hasSkippedDays {
                     Text("A dashed line crosses days with no entry.")
@@ -256,7 +263,6 @@ struct TrendsView: View {
                 )
                 .foregroundStyle(by: .value("Measure", segment.measure))
                 .lineStyle(StrokeStyle(lineWidth: lineWidth(for: segment), dash: segment.skipsDays ? [5, 4] : []))
-                .accessibilityHidden(true)
 
                 LineMark(
                     x: .value("Day", segment.endDay),
@@ -265,7 +271,6 @@ struct TrendsView: View {
                 )
                 .foregroundStyle(by: .value("Measure", segment.measure))
                 .lineStyle(StrokeStyle(lineWidth: lineWidth(for: segment), dash: segment.skipsDays ? [5, 4] : []))
-                .accessibilityHidden(true)
             }
 
             ForEach(entriesInRange) { entry in
@@ -275,8 +280,6 @@ struct TrendsView: View {
                 )
                 .foregroundStyle(by: .value("Measure", "Mobility"))
                 .symbolSize(120)
-                .accessibilityLabel(dayText(entry.date))
-                .accessibilityValue("Mobility \(entry.mobility) out of 10")
 
                 PointMark(
                     x: .value("Day", startOfDay(entry.date)),
@@ -284,8 +287,6 @@ struct TrendsView: View {
                 )
                 .foregroundStyle(by: .value("Measure", "Pain"))
                 .symbolSize(40)
-                .accessibilityLabel(dayText(entry.date))
-                .accessibilityValue("Pain \(entry.painLevel) out of 10")
             }
 
             if let selectedDay {
@@ -349,8 +350,29 @@ struct TrendsView: View {
             .background(Theme.soft, in: RoundedRectangle(cornerRadius: 16))
         } else {
             Label("Touch or drag along the chart to see a day.", systemImage: "hand.tap")
+                .accessibilityHidden(true)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+    }
+
+    private var spokenSelectedDay: String {
+        guard let selectedDay, let entry = entry(on: selectedDay) else {
+            return "No day chosen"
+        }
+        return "\(dayText(selectedDay)), pain \(entry.painLevel), mobility \(entry.mobility)"
+    }
+
+    private func moveSelectedDay(_ direction: AccessibilityAdjustmentDirection) {
+        let days = recordedDays
+        guard let selectedDay, let index = days.firstIndex(of: selectedDay) else {
+            self.selectedDay = direction == .increment ? days.first : days.last
+            return
+        }
+        if direction == .increment && index + 1 < days.count {
+            self.selectedDay = days[index + 1]
+        } else if direction == .decrement && index > 0 {
+            self.selectedDay = days[index - 1]
         }
     }
 
