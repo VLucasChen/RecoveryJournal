@@ -72,6 +72,10 @@ struct JournalView: View {
 
                         ForEach(weeks) { week in
                             Section {
+                                weekHeader(week)
+                                    .listRowBackground(Color.clear)
+                                    .listRowSeparator(.hidden)
+
                                 ForEach(week.entries) { entry in
                                     NavigationLink {
                                         EntryDetailView(entry: entry)
@@ -83,22 +87,6 @@ struct JournalView: View {
                                 .onDelete { offsets in
                                     deleteEntries(at: offsets, from: week.entries)
                                 }
-                            } header: {
-                                ViewThatFits(in: .horizontal) {
-                                    HStack {
-                                        Text(week.title)
-                                        Spacer()
-                                        Text(week.progressText)
-                                    }
-                                    VStack(alignment: .leading) {
-                                        Text(week.title)
-                                        Text(week.progressText)
-                                    }
-                                }
-                                .font(.subheadline)
-                                .fontWeight(.semibold)
-                                .foregroundStyle(.secondary)
-                                .textCase(nil)
                             }
                         }
                     }
@@ -396,6 +384,26 @@ struct JournalView: View {
     }
 
     @ScaledMetric(relativeTo: .headline) private var painCircleSize: CGFloat = 44
+
+    private func weekHeader(_ week: JournalWeek) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                Text(week.title)
+                Spacer()
+                Text(week.progressText)
+            }
+            VStack(alignment: .leading) {
+                Text(week.title)
+                Text(week.progressText)
+            }
+        }
+        .font(.subheadline)
+        .fontWeight(.semibold)
+        .foregroundStyle(.secondary)
+        .padding(.top, 16)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
 
     private func entryRow(_ entry: RecoveryEntry) -> some View {
         HStack(alignment: .top, spacing: 14) {
