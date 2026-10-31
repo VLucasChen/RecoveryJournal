@@ -223,8 +223,12 @@ struct SettingsView: View {
             }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text("\(entries.count) entries, \(summaries.count) summaries and \(measurements.count) measurements will be permanently removed from this phone.")
+            Text("\(countText(entries.count, "entry", "entries")), \(countText(summaries.count, "summary", "summaries")) and \(countText(measurements.count, "measurement", "measurements")) will be permanently removed from this phone.")
         }
+    }
+
+    private func countText(_ count: Int, _ singular: String, _ plural: String) -> String {
+        count == 1 ? "1 \(singular)" : "\(count) \(plural)"
     }
 
     private var scheduleExplanation: String {
