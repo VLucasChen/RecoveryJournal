@@ -86,7 +86,7 @@ struct SettingsView: View {
                 Text("Your data")
                     .foregroundStyle(Theme.secondaryText)
             } footer: {
-                Text("Your entries, summaries and measurements are stored only on this phone, and there is no account. Shoulder measurements keep only the angles, never the video. Nothing leaves the phone unless you share or export it yourself, or a summary is made, which sends that period's descriptions and ratings to Google Gemini to write it.")
+                Text("Your entries, summaries and measurements are stored only on this phone, and there is no account. Shoulder measurements keep only the angles, never the video. Nothing leaves the phone unless you share or export it yourself, or a summary is made, which sends that period's descriptions, ratings and shoulder angles to Google Gemini to write it.")
                     .foregroundStyle(Theme.secondaryText)
             }
             .listRowBackground(Theme.surface)

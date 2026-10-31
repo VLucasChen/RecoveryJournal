@@ -64,7 +64,7 @@ struct AboutView: View {
                 Text("Acknowledgements")
                     .foregroundStyle(Theme.secondaryText)
             } footer: {
-                Text("Entries, summaries and measurements stay on this phone. There is no account. Only the descriptions and ratings of the days you choose are sent to Gemini, and only when you ask for a summary or have turned automatic summaries on.")
+                Text("Entries, summaries and measurements stay on this phone. There is no account. Only the descriptions, ratings and shoulder angles of the days you choose are sent to Gemini, and only when you ask for a summary or have turned automatic summaries on.")
                     .foregroundStyle(Theme.secondaryText)
             }
             .listRowBackground(Theme.surface)
