@@ -131,6 +131,7 @@ struct MeasurementResultView: View {
                 Text("Nothing has been saved.")
                     .font(.footnote)
             }
+                .foregroundStyle(Theme.secondaryText)
         } actions: {
             Button("Try again", action: onRetake)
                 .buttonStyle(.borderedProminent)

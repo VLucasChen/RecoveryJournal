@@ -312,6 +312,7 @@ struct MeasureView: View {
                         .font(.footnote)
                 }
             }
+                .foregroundStyle(Theme.secondaryText)
         } actions: {
             if controller.status == .denied,
                let settingsURL = URL(string: UIApplication.openSettingsURLString) {

@@ -39,6 +39,7 @@ struct JournalView: View {
                             Label("Start your first entry", systemImage: "book.pages")
                         } description: {
                             Text("Record how your recovery feels today. It takes less than a minute.")
+                                .foregroundStyle(Theme.secondaryText)
                         } actions: {
                             Button("New entry") {
                                 startNewEntry()
