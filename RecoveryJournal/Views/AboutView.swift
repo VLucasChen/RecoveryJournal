@@ -54,9 +54,6 @@ struct AboutView: View {
                     "Writes the summaries. The app reaches it through a small proxy I wrote on Cloudflare Workers, so the API key is never inside the app."
                 )
                 acknowledgement(
-                    "The weekly lab tasks are the basis for the way the views, data and navigation are written."
-                )
-                acknowledgement(
                     "Third-party libraries",
                     "None. No Swift packages are used."
                 )

@@ -2,8 +2,6 @@
 
 A private daily journal for people recovering from surgery or an injury, built with SwiftUI and SwiftData. Each day you record a short description, a pain level and a mobility rating. The app shows how the week is going and charts the trend, writes a summary you can bring to a clinician, and can measure how far you can raise your arm using the front camera.
 
-
-
 > **Not a medical device.** The app records what the user reports and writes a summary of it. It does not diagnose, treat or give medical advice. The camera measurement has been checked with synthetic poses and on an iPhone, but it has not been validated against a clinical measurement.
 
 <p align="center">
@@ -74,9 +72,18 @@ Summaries send the chosen days' descriptions, ratings and any shoulder angles to
 - `RecoveryJournal/Views`: SwiftUI screens.
 - `RecoveryJournal/PrivacyInfo.xcprivacy`: the privacy manifest.
 - `docs/screenshots`: images used in this README. The summaries screenshot was made with the local stand-in model, so its text is not real AI output.
+- `docs/ARCHITECTURE.md`: data model, summary flow, camera pipeline and design decisions.
+
+## Design notes
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the data model, how a summary is produced and checked, how the camera measurement works, and why some decisions were made.
 
 ## Status and limitations
 
 - Camera measurement accuracy has not been compared with a goniometer, and the posture thresholds were set by hand.
 - The app is English only.
 - There are no automated UI tests yet.
+
+## License
+
+[MIT](LICENSE).
