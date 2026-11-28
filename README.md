@@ -16,7 +16,18 @@ A private daily journal for people recovering from surgery or an injury, built w
 
 <p align="center">
   <a href="docs/demo.mp4"><img src="docs/demo.gif" width="30%" alt="Demo: set-up, adding an entry, trends, Dark Mode and large text"></a><br>
-  <sub>40-second walkthrough in the iOS Simulator. <a href="docs/demo.mp4">Watch the full-quality video</a>. Camera, dictation and summaries need a real device or a deployed endpoint and are not shown.</sub>
+  <sub>40-second walkthrough in the iOS Simulator. <a href="docs/demo.mp4">Watch the full-quality video</a>. Dictation, the camera and summaries are shown below, because they need a real iPhone or a deployed endpoint.</sub>
+</p>
+
+On a real iPhone:
+
+<p align="center">
+  <img src="docs/screenshots/dictation.png" width="22%" alt="Dictating a journal entry: the words appear as the user speaks">
+  <img src="docs/screenshots/measure.png" width="22%" alt="Measuring shoulder raise with the front camera: skeleton overlay and a live angle in degrees">
+  <img src="docs/screenshots/summary.png" width="22%" alt="A summary written by Gemini, each point linked to the days it came from">
+</p>
+<p align="center">
+  <sub>Dictation, a camera measurement (face blurred here) and a summary. The summary was written from made-up entries, not real health data.</sub>
 </p>
 
 ## Features
