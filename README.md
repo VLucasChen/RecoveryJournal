@@ -3,7 +3,9 @@
 [![iOS](https://github.com/VLucasChen/RecoveryJournal/actions/workflows/ios.yml/badge.svg)](https://github.com/VLucasChen/RecoveryJournal/actions/workflows/ios.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A private daily journal for people recovering from surgery or an injury, built with SwiftUI and SwiftData. Each day you record a short description, a pain level and a mobility rating. The app shows how the week is going and charts the trend, writes a summary you can bring to a clinician, and can measure how far you can raise your arm using the front camera.
+Between appointments, people forget how their recovery actually went, and a clinician has a few minutes to ask. RecoveryJournal is an iOS app where a patient spends a minute a day recording pain, mobility and a short note, typed or dictated. Before an appointment it turns any period into a summary where every point links back to the days and the exact words it came from. The patient can say what happened rather than what they recall, and the clinician can read the weeks quickly and check the source.
+
+Built with SwiftUI and SwiftData. It also charts the trend and can measure how far you can raise your arm using the front camera. There is no clinician login: the summary is shared as text or a spreadsheet, and all entries stay on the phone.
 
 > **Not a medical device.** The app records what the user reports and writes a summary of it. It does not diagnose, treat or give medical advice. The camera measurement has been checked with synthetic poses and on an iPhone, but it has not been validated against a clinical measurement.
 
