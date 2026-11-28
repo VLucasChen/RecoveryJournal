@@ -6,7 +6,19 @@
 import Foundation
 
 struct SummaryService {
-    private static let endpoint = "https://recovery-journal-proxy.example.workers.dev/summarise"
+    // Put the address of your own deployed Worker here (see the proxy's README).
+    private static let deployedEndpoint = "https://recovery-journal-proxy.example.workers.dev/summarise"
+
+    // A Debug build can point at a proxy running on this computer by setting the
+    // SUMMARY_ENDPOINT environment variable in the scheme, for example
+    // http://127.0.0.1:8787/summarise
+    private static var endpoint: String {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["SUMMARY_ENDPOINT"] ?? deployedEndpoint
+        #else
+        return deployedEndpoint
+        #endif
+    }
     private static let maximumNoteLength = 4000
 
     func summarise(_ entries: [RecoveryEntry], measurements: [ROMMeasurement], from start: Date, to end: Date) async throws -> SummaryResponse {

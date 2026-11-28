@@ -1,41 +1,82 @@
 # RecoveryJournal
 
-A daily journal for people recovering from surgery or injury. Each day the patient records a short description, a pain level and a mobility rating. The app shows how the week is going and charts the trend. It can also write a summary for the clinician, and measure shoulder abduction with the front camera.
+A private daily journal for people recovering from surgery or an injury, built with SwiftUI and SwiftData. Each day you record a short description, a pain level and a mobility rating. The app shows how the week is going and charts the trend, writes a summary you can bring to a clinician, and can measure how far you can raise your arm using the front camera.
 
+
+
+> **Not a medical device.** The app records what the user reports and writes a summary of it. It does not diagnose, treat or give medical advice. The camera measurement has been checked with synthetic poses and on an iPhone, but it has not been validated against a clinical measurement.
+
+<p align="center">
+  <img src="docs/screenshots/journal.png" width="22%" alt="Journal: the week's average pain, a bar for each day, and recent entries">
+  <img src="docs/screenshots/entry.png" width="22%" alt="New entry: description with dictation, then pain and mobility sliders">
+  <img src="docs/screenshots/trends.png" width="22%" alt="Trends: pain and mobility over time">
+  <img src="docs/screenshots/journal-dark.png" width="22%" alt="Journal in Dark Mode">
+</p>
+
+## Features
+
+- **Journal.** One entry per day with a description, pain (0 to 10) and mobility (0 to 10). The home screen shows the week's average pain, how it compares with last week, and a bar for each day.
+- **Made for one person's recovery.** A short set-up screen asks which body part, the date of the surgery or injury and one goal, so the app can say "Knee recovery, day 27" and ask "How well can you move your knee today?". No name or account.
+- **Voice dictation.** Speech is turned into text on the phone.
+- **Trends.** Swift Charts line chart of pain and mobility over 7 days, 30 days or everything. A dashed line crosses days with no entry.
+- **AI summaries.** Pick any period of up to 62 days. Google Gemini writes a short summary, and every point links back to the days and the exact words it came from. Summaries can be made automatically every week or month (off by default), and shared as text or exported as a spreadsheet.
+- **Reminders.** One local notification if two days pass without an entry, at the hour the person usually records. Tapping it opens a new entry.
+- **Shoulder movement measurement.** Raise your arm out to the side in front of the front camera. The phone counts valid repetitions, rejects ones with trunk lean or a turned arm, and records the peak angle. Readings are charted over time.
+- **Accessibility.** Light and Dark Mode, Dynamic Type up to the largest accessibility size, landscape, and VoiceOver labels.
+
+## How it works
+
+```
+iPhone app (SwiftUI, SwiftData)                          Cloudflare Worker                 Google
+┌────────────────────────────────────────┐   entries    ┌────────────────────┐          ┌────────┐
+│ Journal · Trends · Summaries · Settings │ ───────────▶ │ checks the request │ ───────▶ │ Gemini │
+│                                        │ ◀─────────── │ rate limit, retry  │ ◀─────── │        │
+│ Camera ▶ Vision body pose ▶ angle ▶    │   summary    │ on a second model  │          └────────┘
+│ smoothing ▶ repetition counting        │              │ holds the API key  │
+└────────────────────────────────────────┘              └────────────────────┘
+```
+
+- **Data stays on the phone.** Entries, summaries and measurements are stored with SwiftData. There is no account. The camera video is analysed frame by frame and never saved; only the measured angles are kept.
+- **The API key is never in the app.** Summaries go through a small Cloudflare Worker that holds the Gemini key, limits how often one caller can use it, and tries a second model if the first is slow or overloaded. The proxy is in its own repository, `recovery-journal-proxy`.
+- **Summaries are grounded.** The model is asked for a fixed JSON shape in which each point must cite the days and quote the words it is based on, and the response is checked before it is shown.
+- **The camera pipeline.** AVFoundation front camera, then Vision body pose on every frame, then confidence gating, then the angle between trunk and upper arm, then smoothing, then repetition counting. A repetition is rejected if the trunk leans more than 12 degrees or the upper arm shortens below 75% of its starting length, which means it has turned out of the side plane.
 
 ## Running the app
 
-1. Download or clone this repository. The default branch, `main`, is the final version.
-2. Open `RecoveryJournal.xcodeproj` in Xcode 26.5 or later. The app targets iOS 26.5.
-3. Choose an iPhone simulator and press Run. The simulator needs no signing.
-4. To run on an iPhone, choose your own team under Signing & Capabilities for the RecoveryJournal target.
-
-No API keys or extra files are needed. There are no third-party packages.
-
-On first launch a short set-up screen asks which body part is recovering, the date of the surgery or injury, and an optional goal. These can be changed later in Settings.
-
-## What works where
+1. Open `RecoveryJournal.xcodeproj` in Xcode 26.5 or later. The app targets iOS 26.5. There are no third-party packages.
+2. Choose an iPhone simulator and press Run. The simulator needs no signing.
+3. To run on an iPhone, choose your own team under Signing & Capabilities.
 
 | Feature | Simulator | iPhone |
 |---|---|---|
 | Journal, entry form, Trends, Settings, export | Yes | Yes |
-| AI summaries (needs internet) | Yes | Yes |
 | Reminders (local notifications) | Yes | Yes |
+| AI summaries | With the proxy, see below | With a deployed proxy |
 | Voice dictation | No, on-device speech recognition fails in the simulator | Yes |
 | Shoulder measurement (front camera) | No, the simulator has no camera | Yes |
 
-## AI summaries
+### Trying the summaries
 
-Summaries are written by Google Gemini through my own Cloudflare Worker proxy, which keeps the API key out of the app (`RecoveryJournal/Models/SummaryService.swift`). The proxy code is in the separate repository `VLucasChen/recovery-journal-proxy`.
+The address of the author's deployed proxy is not published. To try summaries without a key or a Cloudflare account, run the proxy on your computer with its built-in stand-in model, which builds a summary from the entries it is given:
 
-Before anything is sent, the app asks once for permission. A summary of a month of entries can take up to about a minute.
+```bash
+cd recovery-journal-proxy
+npm run dev:local
+```
 
-## Privacy
+Then in Xcode choose Product, Scheme, Edit Scheme, Run, Arguments, and add the environment variable `SUMMARY_ENDPOINT` with the value `http://127.0.0.1:8787/summarise`. This works in Debug builds only. To use a real Gemini model on a device, deploy the proxy to your own Cloudflare account (its README has the steps) and put its address in `deployedEndpoint` in `RecoveryJournal/Models/SummaryService.swift`.
 
-Everything is stored on the phone with SwiftData. There is no account, and no name is asked for. The camera video is never saved and never leaves the phone; only the measured angles are kept. Settings explains exactly what a summary sends, and Delete everything removes all data and withdraws the permission.
+Summaries send the chosen days' descriptions, ratings and any shoulder angles to Google Gemini. The app asks once for permission before doing so, and Settings has a button that deletes everything and withdraws the permission. Use made-up entries when trying it with a free API key, because Google's terms for the free tier allow the content to be used to improve its products.
 
 ## Project layout
 
-- `RecoveryJournal/Models`: data models (SwiftData), the summary service, speech, reminders and the camera measurement pipeline.
+- `RecoveryJournal/Models`: SwiftData models, the summary service, speech, reminders, and the camera measurement pipeline (`PoseCapturePipeline`, `PoseGeometry`, `RepetitionCounter`).
 - `RecoveryJournal/Views`: SwiftUI screens.
 - `RecoveryJournal/PrivacyInfo.xcprivacy`: the privacy manifest.
+- `docs/screenshots`: images used in this README. The summaries screenshot was made with the local stand-in model, so its text is not real AI output.
+
+## Status and limitations
+
+- Camera measurement accuracy has not been compared with a goniometer, and the posture thresholds were set by hand.
+- The app is English only.
+- There are no automated UI tests yet.
