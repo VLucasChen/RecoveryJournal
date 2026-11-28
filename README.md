@@ -28,18 +28,24 @@ A private daily journal for people recovering from surgery or an injury, built w
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     subgraph Phone["iPhone app (SwiftUI, SwiftData)"]
-        UI["Journal, Trends, Summaries, Settings"]
-        Cam["Front camera"] --> Pose["Vision body pose"] --> Angle["Joint angle"] --> Rep["Smoothing and repetition counting"]
-        Rep --> Store[("SwiftData")]
+        direction TB
+        UI["Journal, Trends,<br/>Summaries, Settings"]
+        Store[("SwiftData")]
+        Cam["Front camera"] --> Pose["Vision body pose"]
+        Pose --> Angle["Joint angle"]
+        Angle --> Rep["Smoothing and<br/>repetition counting"]
+        Rep --> Store
         UI <--> Store
     end
     UI -- "chosen days" --> Proxy
     subgraph Cloud["Cloudflare Worker"]
-        Proxy["Validate, rate limit, add API key"] --> Check["Check sources and quotes"]
+        direction TB
+        Proxy["Validate, rate limit,<br/>add API key"]
+        Check["Check sources<br/>and quotes"]
     end
-    Proxy -- "prompt with JSON schema" --> Gemini["Google Gemini"]
+    Proxy -- "prompt + JSON schema" --> Gemini["Google Gemini"]
     Gemini -- "JSON summary" --> Check
     Check -- "summary" --> UI
 ```
