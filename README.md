@@ -14,6 +14,11 @@ A private daily journal for people recovering from surgery or an injury, built w
   <img src="docs/screenshots/journal-dark.png" width="22%" alt="Journal in Dark Mode">
 </p>
 
+<p align="center">
+  <a href="docs/demo.mp4"><img src="docs/demo.gif" width="30%" alt="Demo: set-up, adding an entry, trends, Dark Mode and large text"></a><br>
+  <sub>40-second walkthrough in the iOS Simulator. <a href="docs/demo.mp4">Watch the full-quality video</a>. Camera, dictation and summaries need a real device or a deployed endpoint and are not shown.</sub>
+</p>
+
 ## Features
 
 - **Journal.** One entry per day with a description, pain (0 to 10) and mobility (0 to 10). The home screen shows the week's average pain, how it compares with last week, and a bar for each day.
