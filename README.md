@@ -1,5 +1,8 @@
 # RecoveryJournal
 
+[![iOS](https://github.com/VLucasChen/RecoveryJournal/actions/workflows/ios.yml/badge.svg)](https://github.com/VLucasChen/RecoveryJournal/actions/workflows/ios.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A private daily journal for people recovering from surgery or an injury, built with SwiftUI and SwiftData. Each day you record a short description, a pain level and a mobility rating. The app shows how the week is going and charts the trend, writes a summary you can bring to a clinician, and can measure how far you can raise your arm using the front camera.
 
 > **Not a medical device.** The app records what the user reports and writes a summary of it. It does not diagnose, treat or give medical advice. The camera measurement has been checked with synthetic poses and on an iPhone, but it has not been validated against a clinical measurement.
@@ -44,6 +47,7 @@ iPhone app (SwiftUI, SwiftData)                          Cloudflare Worker      
 1. Open `RecoveryJournal.xcodeproj` in Xcode 26.5 or later. The app targets iOS 26.5. There are no third-party packages.
 2. Choose an iPhone simulator and press Run. The simulator needs no signing.
 3. To run on an iPhone, choose your own team under Signing & Capabilities.
+4. To run the tests, press Cmd+U, or run `xcodebuild test -project RecoveryJournal.xcodeproj -scheme RecoveryJournal -destination 'platform=iOS Simulator,name=iPhone 17 Pro'`.
 
 | Feature | Simulator | iPhone |
 |---|---|---|
@@ -70,6 +74,7 @@ Summaries send the chosen days' descriptions, ratings and any shoulder angles to
 
 - `RecoveryJournal/Models`: SwiftData models, the summary service, speech, reminders, and the camera measurement pipeline (`PoseCapturePipeline`, `PoseGeometry`, `RepetitionCounter`).
 - `RecoveryJournal/Views`: SwiftUI screens.
+- `RecoveryJournalTests`: unit tests for the pose geometry, repetition counting, week grouping and the recovery-day count.
 - `RecoveryJournal/PrivacyInfo.xcprivacy`: the privacy manifest.
 - `docs/screenshots`: images used in this README. The summaries screenshot was made with the local stand-in model, so its text is not real AI output.
 - `docs/ARCHITECTURE.md`: data model, summary flow, camera pipeline and design decisions.
@@ -82,7 +87,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the data model, how a summa
 
 - Camera measurement accuracy has not been compared with a goniometer, and the posture thresholds were set by hand.
 - The app is English only.
-- There are no automated UI tests yet.
+- Unit tests cover the camera geometry, repetition counting and date logic. There are no automated UI tests yet.
 
 ## License
 
