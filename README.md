@@ -27,14 +27,21 @@ A private daily journal for people recovering from surgery or an injury, built w
 
 ## How it works
 
-```
-iPhone app (SwiftUI, SwiftData)                          Cloudflare Worker                 Google
-┌────────────────────────────────────────┐   entries    ┌────────────────────┐          ┌────────┐
-│ Journal · Trends · Summaries · Settings │ ───────────▶ │ checks the request │ ───────▶ │ Gemini │
-│                                        │ ◀─────────── │ rate limit, retry  │ ◀─────── │        │
-│ Camera ▶ Vision body pose ▶ angle ▶    │   summary    │ on a second model  │          └────────┘
-│ smoothing ▶ repetition counting        │              │ holds the API key  │
-└────────────────────────────────────────┘              └────────────────────┘
+```mermaid
+flowchart LR
+    subgraph Phone["iPhone app (SwiftUI, SwiftData)"]
+        UI["Journal, Trends, Summaries, Settings"]
+        Cam["Front camera"] --> Pose["Vision body pose"] --> Angle["Joint angle"] --> Rep["Smoothing and repetition counting"]
+        Rep --> Store[("SwiftData")]
+        UI <--> Store
+    end
+    UI -- "chosen days" --> Proxy
+    subgraph Cloud["Cloudflare Worker"]
+        Proxy["Validate, rate limit, add API key"] --> Check["Check sources and quotes"]
+    end
+    Proxy -- "prompt with JSON schema" --> Gemini["Google Gemini"]
+    Gemini -- "JSON summary" --> Check
+    Check -- "summary" --> UI
 ```
 
 - **Data stays on the phone.** Entries, summaries and measurements are stored with SwiftData. There is no account. The camera video is analysed frame by frame and never saved; only the measured angles are kept.
