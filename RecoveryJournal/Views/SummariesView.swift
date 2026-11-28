@@ -36,7 +36,10 @@ struct SummariesView: View {
                             .foregroundStyle(Theme.secondaryText)
 
                         Button {
-                            if entries.isEmpty {
+                            if SummaryService.isConfigured == false {
+                                errorMessage = SummaryError.notConfigured.errorDescription ?? ""
+                                isShowingError = true
+                            } else if entries.isEmpty {
                                 isShowingNothingYet = true
                             } else {
                                 isChoosingPeriod = true

@@ -96,7 +96,7 @@ final class SpeechTranscriber {
             if let result {
                 self.transcript = result.bestTranscription.formattedString
             }
-            if let error {
+            if error != nil {
                 self.stop()
                 if self.transcript.isEmpty {
                     self.errorMessage = "Voice input stopped before any words were heard. You can try again or type your entry."

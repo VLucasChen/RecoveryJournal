@@ -21,7 +21,15 @@ struct SummaryService {
     }
     private static let maximumNoteLength = 4000
 
+    // False until an address has been put in `deployedEndpoint` (or set for a Debug build).
+    static var isConfigured: Bool {
+        endpoint.contains("example.workers.dev") == false
+    }
+
     func summarise(_ entries: [RecoveryEntry], measurements: [ROMMeasurement], from start: Date, to end: Date) async throws -> SummaryResponse {
+        guard Self.isConfigured else {
+            throw SummaryError.notConfigured
+        }
         guard let url = URL(string: Self.endpoint) else {
             throw SummaryError.failed
         }
@@ -128,6 +136,7 @@ enum SummaryError: LocalizedError {
     case offline
     case busy
     case failed
+    case notConfigured
 
     var errorDescription: String? {
         switch self {
@@ -135,6 +144,8 @@ enum SummaryError: LocalizedError {
             return "You're offline. Making a summary needs an internet connection, and nothing was sent."
         case .busy:
             return "The summary service is busy right now. Try again in a minute."
+        case .notConfigured:
+            return "This build has no summary service address. The README explains how to run the proxy on your computer or deploy your own."
         case .failed:
             return "The summary couldn't be made. Your entries are safe. Try again in a moment."
         }
