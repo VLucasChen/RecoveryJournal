@@ -88,6 +88,14 @@ flowchart TD
     Check -- "summary" --> UI
 ```
 
+A summary is made in five steps:
+
+1. **Choose.** The person picks a period of up to 62 days, or an automatic weekly or monthly schedule (off by default) picks it.
+2. **Consent.** The app asks once before sending the chosen days to Gemini.
+3. **Request.** The app sends the days' notes, ratings and any shoulder angles to the proxy.
+4. **Check.** The proxy asks Gemini for JSON in a fixed schema, then drops any point whose source day or exact quote does not match what was sent.
+5. **Show.** The app saves the summary. Each point expands to the days and quoted words it came from.
+
 - **Data stays on the phone.** Entries, summaries and measurements are stored with SwiftData. There is no account. The camera video is analysed frame by frame and never saved; only the measured angles are kept.
 - **The API key is never in the app.** Summaries go through a small Cloudflare Worker that holds the Gemini key, limits how often one caller can use it, and tries a second model if the first is slow or overloaded. The proxy is in its own repository, `recovery-journal-proxy`.
 - **Summaries are grounded.** The model is asked for a fixed JSON shape in which each point must cite the days and quote the words it is based on, and the response is checked before it is shown.
