@@ -1,7 +1,26 @@
-# RecoveryJournal
+<h1 align="center">RecoveryJournal</h1>
 
-[![iOS](https://github.com/VLucasChen/RecoveryJournal/actions/workflows/ios.yml/badge.svg)](https://github.com/VLucasChen/RecoveryJournal/actions/workflows/ios.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+<p align="center"><b>Remember your recovery between appointments.</b><br>
+A private iOS journal that turns daily pain and mobility notes into a summary a clinician can check.</p>
+
+<p align="center">
+  <a href="#demo">Demo</a> ·
+  <a href="docs/ARCHITECTURE.md">Architecture</a> ·
+  <a href="https://github.com/VLucasChen/recovery-journal-proxy">Proxy repo</a> ·
+  <a href="#running-the-app">Run it</a> ·
+  <a href="#contact">Contact</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/VLucasChen/RecoveryJournal/actions/workflows/ios.yml"><img src="https://github.com/VLucasChen/RecoveryJournal/actions/workflows/ios.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Swift-FA7343?logo=swift&logoColor=white" alt="Swift">
+  <img src="https://img.shields.io/badge/SwiftUI-0A84FF?logo=swift&logoColor=white" alt="SwiftUI">
+  <img src="https://img.shields.io/badge/SwiftData-1F5F59" alt="SwiftData">
+  <img src="https://img.shields.io/badge/Vision-000000?logo=apple&logoColor=white" alt="Vision">
+  <img src="https://img.shields.io/badge/Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white" alt="Cloudflare Workers">
+  <img src="https://img.shields.io/badge/Gemini-4285F4?logo=googlegemini&logoColor=white" alt="Gemini">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
+</p>
 
 Between appointments, people forget how their recovery actually went, and a clinician has a few minutes to ask. RecoveryJournal is an iOS app where a patient spends a minute a day recording pain, mobility and a short note, typed or dictated. Before an appointment it turns any period into a summary where every point links back to the days and the exact words it came from. The patient can say what happened rather than what they recall, and the clinician can read the weeks quickly and check the source.
 
@@ -16,6 +35,7 @@ Built with SwiftUI and SwiftData. It also charts the trend and can measure how f
   <img src="docs/screenshots/journal-dark.png" width="22%" alt="Journal in Dark Mode">
 </p>
 
+<a id="demo"></a>
 <p align="center">
   <a href="docs/demo.mp4"><img src="docs/demo.gif" width="30%" alt="Demo: set-up, adding an entry, trends, Dark Mode and large text"></a><br>
   <sub>40-second walkthrough in the iOS Simulator. <a href="docs/demo.mp4">Watch the full-quality video</a>. Dictation, the camera and summaries are shown below, because they need a real iPhone or a deployed endpoint.</sub>
@@ -107,12 +127,30 @@ Summaries send the chosen days' descriptions, ratings and any shoulder angles to
 - `RecoveryJournal/Views`: SwiftUI screens.
 - `RecoveryJournalTests`: unit tests for the pose geometry, repetition counting, week grouping and the recovery-day count.
 - `RecoveryJournal/PrivacyInfo.xcprivacy`: the privacy manifest.
-- `docs/screenshots`: images used in this README. The summaries screenshot was made with the local stand-in model, so its text is not real AI output.
+- `docs/screenshots`: images used in this README, made with made-up entries.
 - `docs/ARCHITECTURE.md`: data model, summary flow, camera pipeline and design decisions.
 
-## Design notes
+## Engineering decisions
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the data model, how a summary is produced and checked, how the camera measurement works, and why some decisions were made.
+- **The API key lives on a proxy, not in the app.** Anything shipped in an app can be extracted, so a small Cloudflare Worker holds the Gemini key, rate-limits each caller to 10 requests a minute, and falls back to a second model when the first is slow. The cost is one more service to run; the proxy has its own tests and API document.
+- **A summary point is kept only if it can show its source.** The model must return JSON in which each point cites an entry and quotes it. The proxy drops any point whose source was not in the request or whose quote is not copied exactly from that entry. A shorter summary is better than an unsupported one.
+- **Camera repetitions are rejected, not trusted.** A raw angle can look good while the person leans or turns. A repetition is discarded if the trunk leans more than 12 degrees or the upper arm shortens below 75% of its starting length. The thresholds were set by hand and checked with synthetic poses (0 to 170 degrees) and on an iPhone, not against a goniometer.
+- **Only measurements are stored, never video.** Frames are analysed one at a time and thrown away, which keeps the privacy story short and the storage small.
+- **Data stays on the phone and consent comes first.** There is no account. The chosen days are sent to Gemini only after the person agrees once, and "Delete everything" withdraws that permission.
+
+More detail on each, and the data model, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Tech stack
+
+| Area | Choice |
+|---|---|
+| App | Swift, SwiftUI, no third-party packages |
+| Storage | SwiftData, `@AppStorage` for the profile |
+| Charts | Swift Charts |
+| Camera | AVFoundation capture, Vision body pose |
+| Speech and reminders | Speech framework (on-device), UserNotifications |
+| Summaries | Cloudflare Worker proxy, Google Gemini with a JSON schema |
+| Tests and CI | Swift Testing (28 tests), GitHub Actions on macOS |
 
 ## Status and limitations
 
@@ -123,3 +161,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the data model, how a summa
 ## License
 
 [MIT](LICENSE).
+
+## Contact
+
+Lucas Huang · [github.com/VLucasChen](https://github.com/VLucasChen). Questions and suggestions are welcome as [issues](https://github.com/VLucasChen/RecoveryJournal/issues).
