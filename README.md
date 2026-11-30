@@ -166,10 +166,8 @@ More detail on each, and the data model, is in [docs/ARCHITECTURE.md](docs/ARCHI
 - The app is English only.
 - Unit tests cover the camera geometry, repetition counting and date logic. There are no automated UI tests yet.
 
-## License
-
-[MIT](LICENSE).
-
 ## Contact
 
-Lucas Huang · [github.com/VLucasChen](https://github.com/VLucasChen). Questions and suggestions are welcome as [issues](https://github.com/VLucasChen/RecoveryJournal/issues).
+**Lucas Huang** · [github.com/VLucasChen](https://github.com/VLucasChen). Questions and suggestions are welcome as [issues](https://github.com/VLucasChen/RecoveryJournal/issues).
+
+MIT licence, see [LICENSE](LICENSE).
