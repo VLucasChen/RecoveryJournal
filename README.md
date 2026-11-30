@@ -168,6 +168,6 @@ More detail on each, and the data model, is in [docs/ARCHITECTURE.md](docs/ARCHI
 
 ## Contact
 
-**Lucas Huang** · [github.com/VLucasChen](https://github.com/VLucasChen). Questions and suggestions are welcome as [issues](https://github.com/VLucasChen/RecoveryJournal/issues).
+**Lucas Huang** · [github.com/VLucasChen](https://github.com/VLucasChen) · [linkedin.com/in/lucasvchen](https://www.linkedin.com/in/lucasvchen). Questions and suggestions are welcome as [issues](https://github.com/VLucasChen/RecoveryJournal/issues).
 
 MIT licence, see [LICENSE](LICENSE).
