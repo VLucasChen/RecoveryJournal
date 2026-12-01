@@ -27,12 +27,12 @@ Between appointments, people forget how their recovery actually went, and a clin
 ## Highlights
 
 - **Grounded LLM summaries.** Gemini returns JSON in a fixed schema, and every point must cite an entry and quote it. The proxy drops any point whose source was not sent or whose quote is not copied exactly.
-- **Evaluated, not just wired up.** 11 synthetic journals (3 to 62 entries, prompt injection, a non-English note) against the deployed proxy: 11/11 answers in the expected shape, 11/11 with every point grounded, and the injected instruction not obeyed. [Results and caveats](https://github.com/VLucasChen/recovery-journal-proxy#evaluating-the-summaries).
-- **On-device pose pipeline.** Vision body pose, confidence gating, joint angle, smoothing and repetition counting, rejecting repetitions with trunk lean over 12 degrees or an arm turned out of the side plane.
+- **Evaluated, not just wired up.** 11 synthetic journals (3 to 62 entries, prompt injection, a non-English note) against the deployed proxy: 11/11 answers in the expected shape, 11/11 with every point grounded (the proxy's own check is part of that), and the injected instruction not obeyed. [Results and caveats](https://github.com/VLucasChen/recovery-journal-proxy#evaluating-the-summaries).
+- **On-device pose pipeline.** Vision body pose, confidence gating, joint angle, smoothing and repetition counting, rejecting repetitions where the trunk leans over 12 degrees near the peak or the arm turns out of the side plane.
 - **Private by design.** Entries stay on the phone, video is never stored, and the API key lives only on a rate-limited Cloudflare Worker with model fallback.
 - **Built properly.** About 6,000 lines of Swift with no third-party packages, unit tests and CI on both repos, Dynamic Type, VoiceOver and an optional Face ID lock.
 
-> **Not a medical device.** The app records what the user reports and summarises it. It does not diagnose, treat or give medical advice. The camera measurement is a rough guide to the trend between appointments, not a clinical reading.
+> **Not a medical device.** The app records what the user reports and summarises it. It does not diagnose, treat or give medical advice. The camera measurement is a rough guide to the trend between appointments, not a clinical reading; the accurate measurement is the clinician's, taken at the appointment.
 
 <a id="demo"></a>
 <p align="center">
@@ -66,7 +66,7 @@ On a real iPhone:
 - **Trends.** Swift Charts line chart of pain and mobility over 7 days, 30 days or everything.
 - **AI summaries.** Any period of up to 62 days, made on request or automatically every week or month (off by default), shared as text or exported as a spreadsheet.
 - **Reminders.** One local notification if two days pass without an entry, at the hour the person usually records.
-- **Shoulder movement measurement.** Raise your arm out to the side in front of the front camera; the phone counts valid repetitions and records the peak angle, charted over time.
+- **Shoulder movement measurement.** Raise your arm out to the side in front of the front camera; the phone counts valid repetitions and records the peak angle, charted over time as a rough guide to the trend.
 - **App lock and control.** Optional Face ID, Touch ID or passcode lock, and one button that deletes everything and withdraws consent.
 - **Accessibility.** Light and Dark Mode, Dynamic Type up to the largest accessibility size, landscape, and VoiceOver labels.
 
