@@ -46,9 +46,15 @@ final class AppLock {
 
     @ObservationIgnored private let authenticator: Authenticating
 
+    /// The app asks by itself once each time it locks. After that, a cancelled prompt waits
+    /// for the Unlock button, because the app becoming active again when the prompt closes
+    /// would otherwise ask straight away and the owner could never get out of the prompt.
+    @ObservationIgnored private var promptPending: Bool
+
     /// Starts locked when the lock is on, so the journal is never shown before the check.
     init(enabled: Bool, authenticator: Authenticating = DeviceAuthenticator()) {
         isLocked = enabled
+        promptPending = enabled
         self.authenticator = authenticator
     }
 
@@ -57,11 +63,14 @@ final class AppLock {
     func lockAfterLeaving(enabled: Bool) {
         if enabled {
             isLocked = true
+            promptPending = true
         }
     }
 
-    func unlock() async {
+    func unlock(automatically: Bool = false) async {
         guard isLocked, isAuthenticating == false else { return }
+        if automatically && promptPending == false { return }
+        promptPending = false
 
         isAuthenticating = true
         message = nil

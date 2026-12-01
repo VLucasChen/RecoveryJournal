@@ -102,7 +102,7 @@ extension RootView {
         }
 
         if scenePhase == .active && lock.isLocked {
-            Task { await lock.unlock() }
+            Task { await lock.unlock(automatically: true) }
         }
     }
 }

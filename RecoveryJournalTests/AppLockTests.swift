@@ -14,6 +14,15 @@ private struct FakeAuthenticator: Authenticating {
     func authenticate(reason: String) async -> Bool { succeeds }
 }
 
+private final class CountingAuthenticator: Authenticating {
+    var attempts = 0
+    func canAuthenticate() -> Bool { true }
+    func authenticate(reason: String) async -> Bool {
+        attempts += 1
+        return false
+    }
+}
+
 @MainActor
 struct AppLockTests {
     @Test func startsLockedWhenTheLockIsOn() {
@@ -59,5 +68,23 @@ struct AppLockTests {
     @Test func theLockIsTurnedOnOnlyAfterTheOwnerIsConfirmed() async {
         #expect(await AppLock.confirmEnabling(using: FakeAuthenticator(succeeds: true)) == .enabled)
         #expect(await AppLock.confirmEnabling(using: FakeAuthenticator(succeeds: false)) == .failed)
+    }
+
+    @Test func aCancelledPromptIsNotAskedAgainAutomatically() async {
+        let authenticator = CountingAuthenticator()
+        let lock = AppLock(enabled: true, authenticator: authenticator)
+
+        await lock.unlock(automatically: true)
+        await lock.unlock(automatically: true)
+        #expect(authenticator.attempts == 1)
+
+        // The Unlock button always asks.
+        await lock.unlock()
+        #expect(authenticator.attempts == 2)
+
+        // Leaving the app again earns one more automatic prompt.
+        lock.lockAfterLeaving(enabled: true)
+        await lock.unlock(automatically: true)
+        #expect(authenticator.attempts == 3)
     }
 }
