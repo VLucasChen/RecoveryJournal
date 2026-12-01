@@ -26,7 +26,7 @@ Between appointments, people forget how their recovery actually went, and a clin
 
 Built with SwiftUI and SwiftData. It also charts the trend and can measure how far you can raise your arm using the front camera. There is no clinician login: the summary is shared as text or a spreadsheet, and all entries stay on the phone.
 
-> **Not a medical device.** The app records what the user reports and writes a summary of it. It does not diagnose, treat or give medical advice. The camera measurement has been checked with synthetic poses and on an iPhone, but it has not been validated against a clinical measurement.
+> **Not a medical device.** The app records what the user reports and writes a summary of it. It does not diagnose, treat or give medical advice. The camera measurement is only a rough guide to how movement is trending between appointments. It has been checked with synthetic poses and on an iPhone, but not against a clinical measurement, so an accurate reading is for the clinician to take at the appointment.
 
 <p align="center">
   <img src="docs/screenshots/journal.png" width="22%" alt="Journal: the week's average pain, a bar for each day, and recent entries">
@@ -60,7 +60,7 @@ On a real iPhone:
 - **Trends.** Swift Charts line chart of pain and mobility over 7 days, 30 days or everything. A dashed line crosses days with no entry.
 - **AI summaries.** Pick any period of up to 62 days. Google Gemini writes a short summary, and every point links back to the days and the exact words it came from. Summaries can be made automatically every week or month (off by default), and shared as text or exported as a spreadsheet.
 - **Reminders.** One local notification if two days pass without an entry, at the hour the person usually records. Tapping it opens a new entry.
-- **Shoulder movement measurement.** Raise your arm out to the side in front of the front camera. The phone counts valid repetitions, rejects ones with trunk lean or a turned arm, and records the peak angle. Readings are charted over time.
+- **Shoulder movement measurement.** Raise your arm out to the side in front of the front camera. The phone counts valid repetitions, rejects ones with trunk lean or a turned arm, and records the peak angle. Readings are charted over time as a rough guide to the trend over recent days. It is not an accurate angle: the clinician measures that at the appointment.
 - **Accessibility.** Light and Dark Mode, Dynamic Type up to the largest accessibility size, landscape, and VoiceOver labels.
 
 ## How it works
@@ -162,7 +162,7 @@ More detail on each, and the data model, is in [docs/ARCHITECTURE.md](docs/ARCHI
 
 ## Status and limitations
 
-- Camera measurement accuracy has not been compared with a goniometer, and the posture thresholds were set by hand.
+- The camera measurement is a rough, single-camera 2D guide to the trend over recent days. Its accuracy has not been compared with a goniometer and the posture thresholds were set by hand, so it should not be read as a precise angle. The accurate measurement is the clinician's, taken at the appointment.
 - The app is English only.
 - Unit tests cover the camera geometry, repetition counting and date logic. There are no automated UI tests yet.
 
