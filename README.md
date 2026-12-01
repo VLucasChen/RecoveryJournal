@@ -61,6 +61,7 @@ On a real iPhone:
 - **AI summaries.** Pick any period of up to 62 days. Google Gemini writes a short summary, and every point links back to the days and the exact words it came from. Summaries can be made automatically every week or month (off by default), and shared as text or exported as a spreadsheet.
 - **Reminders.** One local notification if two days pass without an entry, at the hour the person usually records. Tapping it opens a new entry.
 - **Shoulder movement measurement.** Raise your arm out to the side in front of the front camera. The phone counts valid repetitions, rejects ones with trunk lean or a turned arm, and records the peak angle. Readings are charted over time as a rough guide to the trend over recent days. It is not an accurate angle: the clinician measures that at the appointment.
+- **App lock.** Optional Face ID, Touch ID or passcode lock, with the journal hidden in the app switcher.
 - **Accessibility.** Light and Dark Mode, Dynamic Type up to the largest accessibility size, landscape, and VoiceOver labels.
 
 ## How it works
@@ -163,13 +164,14 @@ Health information is sensitive, and in Australia it is protected as "sensitive 
 
 - **Data minimisation.** The request carries only the fields the summary needs, and the proxy copies only those expected fields, so anything extra is never forwarded to the model.
 - **The proxy stores nothing.** It has no database. Its code does not log journal text; it logs model names, timeouts and the model service's error responses.
+- **App lock (optional).** Settings can lock the app with Face ID, Touch ID or the phone passcode. It locks when the app goes to the background, and covers everything, including open sheets and the camera, so the journal is not visible in the app switcher. It is off by default and cannot be turned on if the phone has no passcode.
 - **Control.** "Delete everything" in Settings removes every entry, summary and measurement from the phone and withdraws the permission to send data to Gemini. Summaries and spreadsheets can be shared as text or CSV, and the person chooses where they go.
 - **Declared.** `PrivacyInfo.xcprivacy` declares the health and user-content data the app handles and that nothing is used for tracking.
 
 **What it does not do**
 
 - **Data sent to Gemini is outside the app's control afterwards.** Deleting the app's data does not recall what Google already received. On the free tier Google may keep it to improve its products, so only made-up entries should be used with a free key. The processing location is not chosen by the app and may be outside Australia.
-- **No app lock.** There is no passcode or Face ID inside the app. It relies on the phone's own passcode and encryption.
+- **The lock is optional and only as strong as the phone's passcode.** It is off by default and it does not encrypt anything itself; the data is protected by the phone's own encryption. Anyone who knows the passcode can open the app. The lock's rules are covered by unit tests and the Settings screen was checked in the simulator, but the lock screen and the Face ID prompt have not been tried on a real phone.
 - **No encryption added on top of what iOS provides**, and no backup or sync, so losing the phone without a device backup loses the journal.
 - **A shared summary or spreadsheet leaves the app.** After it is sent to a clinician or anyone else, it is subject to that person's handling.
 - **Not assessed.** No privacy impact assessment, no security review by a third party, and no claim of compliance with any health privacy law or standard.
@@ -182,7 +184,7 @@ Health information is sensitive, and in Australia it is protected as "sensitive 
 | Storage | SwiftData, `@AppStorage` for the profile |
 | Charts | Swift Charts |
 | Camera | AVFoundation capture, Vision body pose |
-| Speech and reminders | Speech framework (on-device), UserNotifications |
+| Speech, reminders and lock | Speech framework (on-device), UserNotifications, LocalAuthentication |
 | Summaries | Cloudflare Worker proxy, Google Gemini with a JSON schema |
 | Tests and CI | Swift Testing, GitHub Actions on macOS |
 

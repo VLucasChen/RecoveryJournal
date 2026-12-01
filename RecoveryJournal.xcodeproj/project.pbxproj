@@ -329,6 +329,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The front camera is used to measure how far you can raise your arm. The video is analysed on this phone as it is filmed and is never saved or sent anywhere.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID is used only to unlock your journal, if you turn the lock on.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Your microphone is used to dictate a journal entry when you would rather speak than type.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Used only to turn your spoken entry into text, on this phone.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -364,6 +365,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The front camera is used to measure how far you can raise your arm. The video is analysed on this phone as it is filmed and is never saved or sent anywhere.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID is used only to unlock your journal, if you turn the lock on.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Your microphone is used to dictate a journal entry when you would rather speak than type.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Used only to turn your spoken entry into text, on this phone.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

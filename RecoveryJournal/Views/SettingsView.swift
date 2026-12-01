@@ -24,6 +24,8 @@ struct SettingsView: View {
     @State private var isAskingConsent = false
     @State private var dictationStatus = DictationStatus.current()
     @State private var notificationsBlocked = false
+    @AppStorage(AppLock.storageKey) private var lockEnabled = false
+    @State private var lockProblem: String?
 
     var body: some View {
         List {
@@ -105,6 +107,26 @@ struct SettingsView: View {
             } footer: {
                 Text(scheduleExplanation)
                     .foregroundStyle(Theme.secondaryText)
+            }
+            .listRowBackground(Theme.surface)
+
+            Section {
+                Toggle(isOn: lockBinding) {
+                    Label("Lock with Face ID or passcode", systemImage: "lock")
+                }
+                .tint(Color.accentColor)
+                .accessibilityHint("Asks for Face ID or your phone passcode each time you open the app.")
+            } header: {
+                Text("Privacy")
+                    .foregroundStyle(Theme.secondaryText)
+            } footer: {
+                if let lockProblem {
+                    Label(lockProblem, systemImage: Theme.warningIcon)
+                        .foregroundStyle(Theme.warning)
+                } else {
+                    Text("Asks for Face ID, Touch ID or your phone passcode each time you open the app, and hides the journal in the app switcher. It needs a passcode set on the phone.")
+                        .foregroundStyle(Theme.secondaryText)
+                }
             }
             .listRowBackground(Theme.surface)
 
@@ -224,6 +246,31 @@ struct SettingsView: View {
             Button("Cancel", role: .cancel) { }
         } message: {
             Text("\(countText(entries.count, "entry", "entries")), \(countText(summaries.count, "summary", "summaries")) and \(countText(measurements.count, "measurement", "measurements")) will be permanently removed from this phone.")
+        }
+    }
+
+    private var lockBinding: Binding<Bool> {
+        Binding {
+            lockEnabled
+        } set: { newValue in
+            if newValue {
+                Task { await turnLockOn() }
+            } else {
+                lockEnabled = false
+                lockProblem = nil
+            }
+        }
+    }
+
+    private func turnLockOn() async {
+        switch await AppLock.confirmEnabling() {
+        case .enabled:
+            lockEnabled = true
+            lockProblem = nil
+        case .unavailable:
+            lockProblem = "The lock needs a passcode set on this phone. Set one in iOS Settings, then try again."
+        case .failed:
+            lockProblem = "The lock was not turned on because the phone could not confirm it's you."
         }
     }
 

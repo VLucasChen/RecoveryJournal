@@ -50,6 +50,7 @@ A local notification is scheduled when two days pass without an entry, at the ho
 ## Privacy
 
 - Entries, summaries and measurements never leave the phone, except the chosen days sent for a summary after the person has agreed.
+- Optional app lock (`AppLock`, `LockView`): Face ID, Touch ID or the phone passcode through `LocalAuthentication`. The lock window sits above the app's own window so it also covers sheets and the camera, and the lock engages when the app enters the background, not when it is merely inactive (permission prompts and the Face ID sheet itself make it inactive). Turning the lock on first requires one successful check, so it cannot lock the owner out.
 - No account, no name, no analytics.
 - The camera video is analysed frame by frame and never saved.
 - `PrivacyInfo.xcprivacy` declares the app's data use.
