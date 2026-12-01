@@ -171,7 +171,7 @@ Health information is sensitive, and in Australia it is protected as "sensitive 
 **What it does not do**
 
 - **Data sent to Gemini is outside the app's control afterwards.** Deleting the app's data does not recall what Google already received. On the free tier Google may keep it to improve its products, so only made-up entries should be used with a free key. The processing location is not chosen by the app and may be outside Australia.
-- **The lock is optional and only as strong as the phone's passcode.** It is off by default and it does not encrypt anything itself; the data is protected by the phone's own encryption. Anyone who knows the passcode can open the app. The lock's rules are covered by unit tests.
+- **The lock is optional and only as strong as the phone's passcode.** It is off by default and it does not encrypt anything itself; the data is protected by the phone's own encryption. Anyone who knows the passcode can open the app. The lock's rules are covered by unit tests, and it was tried on a real iPhone with Face ID.
 - **No encryption added on top of what iOS provides**, and no backup or sync, so losing the phone without a device backup loses the journal.
 - **A shared summary or spreadsheet leaves the app.** After it is sent to a clinician or anyone else, it is subject to that person's handling.
 - **Not assessed.** No privacy impact assessment, no security review by a third party, and no claim of compliance with any health privacy law or standard.
