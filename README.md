@@ -99,7 +99,7 @@ A summary is made in five steps:
 - **Data stays on the phone.** Entries, summaries and measurements are stored with SwiftData. There is no account. The camera video is analysed frame by frame and never saved; only the measured angles are kept.
 - **The API key is never in the app.** Summaries go through a small Cloudflare Worker that holds the Gemini key, limits how often one caller can use it, and tries a second model if the first is slow or overloaded. The proxy is in its own repository, `recovery-journal-proxy`.
 - **Summaries are grounded.** The model is asked for a fixed JSON shape in which each point must cite the days and quote the words it is based on, and the response is checked before it is shown.
-- **The camera pipeline.** AVFoundation front camera, then Vision body pose on every frame, then confidence gating, then the angle between trunk and upper arm, then smoothing, then repetition counting. A repetition is rejected if the trunk leans more than 12 degrees or the upper arm shortens below 75% of its starting length, which means it has turned out of the side plane.
+- **The camera pipeline.** AVFoundation front camera, then Vision body pose on every frame, then confidence gating, then the angle between trunk and upper arm, then smoothing, then repetition counting. A repetition is rejected if, near its peak, the trunk leans more than 12 degrees in over a quarter of the frames, or the upper arm's typical length falls below 75% of its starting length, which means it has turned out of the side plane.
 
 ## Running the app
 
@@ -142,7 +142,7 @@ Summaries send the chosen days' descriptions, ratings and any shoulder angles to
 
 - **The API key lives on a proxy, not in the app.** Anything shipped in an app can be extracted, so a small Cloudflare Worker holds the Gemini key, rate-limits each caller to 10 requests a minute, and falls back to a second model when the first is slow. The cost is one more service to run; the proxy has its own tests and API document.
 - **A summary point is kept only if it can show its source.** The model must return JSON in which each point cites an entry and quotes it. The proxy drops any point whose source was not in the request or whose quote is not copied exactly from that entry. A shorter summary is better than an unsupported one.
-- **Camera repetitions are rejected, not trusted.** A raw angle can look good while the person leans or turns. A repetition is discarded if the trunk leans more than 12 degrees or the upper arm shortens below 75% of its starting length. The thresholds were set by hand and checked with synthetic poses (0 to 170 degrees) and on an iPhone, not against a goniometer.
+- **Camera repetitions are rejected, not trusted.** A raw angle can look good while the person leans or turns. A repetition is discarded if, near its peak, the trunk is leaning more than 12 degrees for over a quarter of the frames, or the upper arm's typical length falls below 75% of its starting length. The thresholds were set by hand and checked with synthetic poses (0 to 170 degrees) and on an iPhone, not against a goniometer.
 - **Only measurements are stored, never video.** Frames are analysed one at a time and thrown away, which keeps the privacy story short and the storage small.
 - **Data stays on the phone and consent comes first.** There is no account. The chosen days are sent to Gemini only after the person agrees once, and "Delete everything" withdraws that permission.
 
@@ -158,7 +158,7 @@ More detail on each, and the data model, is in [docs/ARCHITECTURE.md](docs/ARCHI
 | Camera | AVFoundation capture, Vision body pose |
 | Speech and reminders | Speech framework (on-device), UserNotifications |
 | Summaries | Cloudflare Worker proxy, Google Gemini with a JSON schema |
-| Tests and CI | Swift Testing (28 tests), GitHub Actions on macOS |
+| Tests and CI | Swift Testing, GitHub Actions on macOS |
 
 ## Status and limitations
 

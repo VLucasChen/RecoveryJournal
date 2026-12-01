@@ -76,7 +76,10 @@ final class SummaryMaker {
                     sources.append(SummarySource(entryID: matchingEntry.id, entryDate: matchingEntry.date, quote: source.quote))
                 }
             }
-            points.append(SummaryPoint(text: point.text, sources: sources))
+            // A point with no matching entry cannot be traced back, so it is not kept.
+            if sources.isEmpty == false {
+                points.append(SummaryPoint(text: point.text, sources: sources))
+            }
         }
         return points
     }

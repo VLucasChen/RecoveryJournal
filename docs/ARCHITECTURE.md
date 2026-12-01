@@ -38,7 +38,7 @@ AVFoundation front camera
   -> saved as a measurement
 ```
 
-- **Posture checks.** A repetition is rejected if the trunk leans more than 12 degrees, or if the upper arm looks shorter than 75% of its starting length, which means it has turned out of the side plane.
+- **Posture checks.** A repetition is rejected if, among the frames near its peak, the trunk leans more than 12 degrees in over a quarter of them, or if the upper arm's typical length is below 75% of its starting length, which means it has turned out of the side plane.
 - **Guidance.** Spoken prompts guide the person from 2 to 3 metres away. Recording starts by itself after the arm is held still, and finishes after three valid repetitions.
 - **Audio session.** Dictation sets the audio session to record only, so spoken prompts use their own playback session and dictation resets the session when it stops.
 - **What has and has not been checked.** The geometry was checked with synthetic poses (angles from 0 to 170 degrees, and repetitions that lean or turn being rejected) and the whole flow was used on an iPhone. It has not been compared with a goniometer.

@@ -87,11 +87,18 @@ enum JournalExport {
         return rows.joined(separator: "\n")
     }
 
-    private static func csvField(_ value: String) -> String {
-        if value.contains(",") || value.contains("\"") || value.contains("\n") {
-            return "\"" + value.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+    // A spreadsheet treats a cell that starts with = + - or @ as a formula, so
+    // a note like "- stiff in the morning" would show an error. A leading
+    // apostrophe makes it plain text.
+    static func csvField(_ value: String) -> String {
+        var text = value
+        if let first = text.first, "=+-@\t\r".contains(first) {
+            text = "'" + text
         }
-        return value
+        if text.contains(",") || text.contains("\"") || text.contains("\n") || text.contains("\r") {
+            return "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+        }
+        return text
     }
 
     private static func fullDate(_ date: Date) -> String {
