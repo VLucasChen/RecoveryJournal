@@ -99,7 +99,7 @@ Key decisions:
 
 - **The API key lives on a proxy, not in the app.** Anything shipped in an app can be extracted, so a Cloudflare Worker holds the Gemini key, limits each caller to 10 requests a minute, and falls back to a second model when the first is slow or overloaded.
 - **A summary point is kept only if it can show its source.** A shorter summary is better than an unsupported one. The app asks once for consent before any days are sent.
-- **Camera repetitions are rejected, not trusted.** A raw angle can look good while the person leans or turns, so a repetition is discarded if, near its peak, the trunk leans more than 12 degrees in over a quarter of the frames, or the upper arm's typical length falls below 75% of its starting length. The thresholds were set by hand and checked with synthetic poses (0 to 170 degrees) and on an iPhone, not against a goniometer.
+- **Camera repetitions are rejected, not trusted.** A raw angle can look good while the person leans or turns, so a repetition is discarded if, near its peak, the trunk leans more than 12 degrees in over a quarter of the frames, or the upper arm's typical length falls below 75% of its starting length. The thresholds were set by hand and checked with synthetic poses (0 to 170 degrees), on an iPhone, and informally against a protractor (see the limitations below), not against a goniometer.
 - **Only measurements are stored, never video.** Frames are analysed one at a time and thrown away.
 
 More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Data flows, controls and known gaps are in [docs/PRIVACY.md](docs/PRIVACY.md).
@@ -156,7 +156,7 @@ Use made-up entries when trying it with a free API key, because Google's terms f
 
 ## Status and limitations
 
-- The camera measurement is a rough, single-camera 2D guide to the trend. Its accuracy has not been compared with a goniometer.
+- The camera measurement is a rough, single-camera 2D guide to the trend. In an informal check, three people each took three readings at 45, 90 and 135 degrees (27 readings) against a protractor, with the phone held in one position. Every reading was within 5% of the protractor angle, which is 2.3 degrees at 45, 4.5 at 90 and 6.8 at 135. That is a small sample from one setup and not a clinical validation. It has not been compared with a goniometer.
 - The summary evaluation is small (11 cases, one run each) and measures structure and grounding, not whether a summary is useful to a clinician.
 - The app is English only, and there are no automated UI tests yet.
 
