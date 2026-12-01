@@ -259,7 +259,7 @@ struct TrendsView: View {
                 LineMark(
                     x: .value("Day", segment.startDay),
                     y: .value("Score", segment.startScore),
-                    series: .value("Segment", segment.id.uuidString)
+                    series: .value("Segment", segment.id)
                 )
                 .foregroundStyle(by: .value("Measure", segment.measure))
                 .lineStyle(StrokeStyle(lineWidth: lineWidth(for: segment), dash: segment.skipsDays ? [5, 4] : []))
@@ -267,7 +267,7 @@ struct TrendsView: View {
                 LineMark(
                     x: .value("Day", segment.endDay),
                     y: .value("Score", segment.endScore),
-                    series: .value("Segment", segment.id.uuidString)
+                    series: .value("Segment", segment.id)
                 )
                 .foregroundStyle(by: .value("Measure", segment.measure))
                 .lineStyle(StrokeStyle(lineWidth: lineWidth(for: segment), dash: segment.skipsDays ? [5, 4] : []))
@@ -604,7 +604,9 @@ struct MeasurementDay: Identifiable {
 }
 
 struct ChartSegment: Identifiable {
-    let id = UUID()
+    // Built from the segment's own values so it stays the same between redraws.
+    // A random id would make the chart treat every redraw as all-new lines.
+    var id: String { "\(measure)-\(startDay.timeIntervalSince1970)-\(endDay.timeIntervalSince1970)" }
     let measure: String
     let startDay: Date
     let startScore: Int

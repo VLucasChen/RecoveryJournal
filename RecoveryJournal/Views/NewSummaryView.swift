@@ -20,7 +20,7 @@ struct NewSummaryView: View {
 
     let onSummarise: (Date, Date) -> Void
 
-    private let maximumDays = 62
+    private let maximumDays = SummaryMaker.maximumDays
 
     var body: some View {
         NavigationStack {
