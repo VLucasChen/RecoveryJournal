@@ -22,14 +22,14 @@ A private iOS journal that turns daily pain and mobility notes into a summary a 
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
 </p>
 
-Between appointments, people forget how their recovery actually went, and a clinician has a few minutes to ask. A patient spends a minute a day recording pain, mobility and a short note; before an appointment the app turns any period into a summary where every point links back to the days and exact words it came from.
+Between appointments, people forget how their recovery actually went, and a clinician has a few minutes to ask. A patient records pain, mobility and a short note each day; before an appointment the app turns any period into a summary where every point links back to the days and exact words it came from.
 
 ## Highlights
 
-- **Grounded LLM summaries.** Gemini returns JSON in a fixed schema, and every point must cite an entry and quote it. The proxy drops any point whose source was not sent or whose quote is not copied exactly.
+- **Grounded LLM summaries.** Gemini returns JSON in a fixed schema, and every point must cite an entry, with a quote from the notes where it rests on them. The proxy drops any point whose source was not sent and empties any quote that is not copied exactly.
 - **Evaluated, not just wired up.** 11 synthetic journals (3 to 62 entries, prompt injection, a non-English note) against the deployed proxy: 11/11 answers in the expected shape, 11/11 with every point grounded (the proxy's own check is part of that), and the injected instruction not obeyed. [Results and caveats](https://github.com/VLucasChen/recovery-journal-proxy#evaluating-the-summaries).
 - **On-device pose pipeline.** Vision body pose, confidence gating, joint angle, smoothing and repetition counting, rejecting repetitions where the trunk leans over 12 degrees near the peak or the arm turns out of the side plane.
-- **Private by default.** Entries stay on the phone unless you ask for a summary, and then only the chosen days go to Gemini, after a one-time consent and as written (no redaction). Video is never stored, and the API key lives only on a rate-limited Cloudflare Worker with model fallback.
+- **Private by default.** Entries stay on the phone unless you ask for a summary, and then only the entries in the chosen period go to Gemini (notes exactly as written, ratings and angles as recorded, no redaction), after a one-time consent. Video is never stored, and the API key lives only on a rate-limited Cloudflare Worker with model fallback.
 - **Built properly.** About 6,000 lines of Swift with no third-party packages, unit tests and CI on both repos, Dynamic Type, VoiceOver and an optional Face ID lock.
 
 > **Not a medical device.** The app records what the user reports and summarises it. It does not diagnose, treat or give medical advice. The camera measurement is a rough guide to the trend between appointments, not a clinical reading; the accurate measurement is the clinician's, taken at the appointment.
@@ -37,7 +37,7 @@ Between appointments, people forget how their recovery actually went, and a clin
 <a id="demo"></a>
 <p align="center">
   <a href="docs/demo.mp4"><img src="docs/demo.gif" width="30%" alt="Demo: set-up, adding an entry, trends, Dark Mode and large text"></a><br>
-  <sub>40-second walkthrough in the iOS Simulator. <a href="docs/demo.mp4">Watch the full-quality video</a>.</sub>
+  <sub>42-second walkthrough in the iOS Simulator. <a href="docs/demo.mp4">Watch the full-quality video</a>.</sub>
 </p>
 
 <p align="center">
@@ -64,7 +64,7 @@ On a real iPhone:
 - **Made for one person's recovery.** A short set-up asks which body part, the date of the surgery or injury and one goal, so the app can say "Knee recovery, day 27". No name or account.
 - **Voice dictation.** Speech is turned into text on the phone.
 - **Trends.** Swift Charts line chart of pain and mobility over 7 days, 30 days or everything.
-- **AI summaries.** Any period of up to 62 days, made on request or automatically every week or month (off by default), shared as text or exported as a spreadsheet.
+- **AI summaries.** Any period of up to 62 days, made on request or automatically every week or month (off by default). Summaries can be shared as text, and all entries exported as a spreadsheet.
 - **Reminders.** One local notification if two days pass without an entry, at the hour the person usually records.
 - **Shoulder movement measurement.** Raise your arm out to the side in front of the front camera; the phone counts valid repetitions and records the peak angle, charted over time as a rough guide to the trend.
 - **App lock and control.** Optional Face ID, Touch ID or passcode lock, and one button that deletes everything and withdraws consent.
@@ -98,7 +98,7 @@ flowchart TD
 Key decisions:
 
 - **The API key lives on a proxy, not in the app.** Anything shipped in an app can be extracted, so a Cloudflare Worker holds the Gemini key, limits each caller to 10 requests a minute, and falls back to a second model when the first is slow or overloaded.
-- **A summary point is kept only if it can show its source.** A shorter summary is better than an unsupported one. The app asks once for consent before any days are sent.
+- **A summary point is kept only if it can show its source.** A shorter summary is better than an unsupported one. The app asks once for consent before any entries are sent.
 - **Camera repetitions are rejected, not trusted.** A raw angle can look good while the person leans or turns, so a repetition is discarded if, near its peak, the trunk leans more than 12 degrees in over a quarter of the frames, or the upper arm's typical length falls below 75% of its starting length. The thresholds were set by hand and checked with synthetic poses (0 to 170 degrees), on an iPhone, and informally against a protractor (see the limitations below), not against a goniometer.
 - **Only measurements are stored, never video.** Frames are analysed one at a time and thrown away.
 

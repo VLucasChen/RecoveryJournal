@@ -19,7 +19,7 @@ The person's body part, date of surgery or injury and goal are small settings ke
 ## How a summary is made
 
 1. The person picks a period (up to 62 days), or an automatic schedule (weekly or monthly, off by default) makes one when the app opens after a full period.
-2. The app asks once for permission to send the chosen days to Google Gemini. "Delete everything" in Settings withdraws it.
+2. The app asks once for permission to send the entries in the chosen period to Google Gemini. "Delete everything" in Settings withdraws it.
 3. `SummaryService` sends the days' descriptions, ratings and any shoulder angles to the proxy.
 4. The proxy validates the request, adds the API key, and asks Gemini for JSON in a fixed schema. It checks the answer again: every source must name an entry that was sent, every quote must be copied exactly from that entry, and points without a genuine source are dropped.
 5. The app saves the summary. Each point expands to show the days it came from, with the quoted words highlighted.
@@ -49,7 +49,7 @@ A local notification is scheduled when two days pass without an entry, at the ho
 
 ## Privacy
 
-- Entries, summaries and measurements never leave the phone, except the chosen days sent for a summary after the person has agreed.
+- Entries, summaries and measurements never leave the phone, except the entries in the chosen period sent for a summary after the person has agreed.
 - Optional app lock (`AppLock`, `LockView`): Face ID, Touch ID or the phone passcode through `LocalAuthentication`. The lock window sits above the app's own window so it also covers sheets and the camera, and the lock engages when the app enters the background, not when it is merely inactive (permission prompts and the Face ID sheet itself make it inactive). Turning the lock on first requires one successful check, so it cannot lock the owner out.
 - No account, no name, no analytics.
 - The camera video is analysed frame by frame and never saved.

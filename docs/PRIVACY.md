@@ -9,7 +9,7 @@ Health information is sensitive, and in Australia it is protected as "sensitive 
 | Entries, ratings, summaries, shoulder angles | Stored on the phone only, in the app's own storage. No account, no name, no analytics, no tracking. |
 | Camera video | Analysed frame by frame on the phone and never saved or sent. Only the measured angles are kept. |
 | Speech | Turned into text on the phone (on-device recognition is required; dictation is off if the phone cannot do it). |
-| The days chosen for a summary | Sent through the proxy to Google Gemini: notes exactly as written, ratings and shoulder angles as recorded, with no name or account. Only after the person agrees once, and only when they ask for a summary or have turned automatic summaries on. |
+| The entries in the period chosen for a summary | Sent through the proxy to Google Gemini: notes exactly as written, ratings and shoulder angles as recorded, with no name or account. Only after the person agrees once, and only when they ask for a summary or have turned automatic summaries on. |
 
 - **Data minimisation.** The request carries only the fields the summary needs, and the proxy copies only those expected fields, so anything extra is never forwarded to the model.
 - **The proxy stores nothing.** It has no database. The caller's IP address is used only as the key for the rate limit (10 requests a minute), passed to Cloudflare's rate limiter; the Worker's code does not store or log it. Cloudflare, which hosts the Worker, processes requests under its own terms. Its code does not log journal text; it logs model names, timeouts, and the status code and short category of a model error (for example RESOURCE_EXHAUSTED), never the error text.
