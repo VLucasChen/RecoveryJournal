@@ -38,7 +38,7 @@ struct NewSummaryView: View {
                         Label(periodProblem, systemImage: Theme.warningIcon)
                             .foregroundStyle(Theme.warning)
                     } else {
-                        Text("\(daysText(entriesInPeriod.count)) in this period. Their descriptions, ratings and any shoulder angles are sent to Google Gemini to write the summary.")
+                        Text("\(daysText(entriesInPeriod.count)) in this period. Their descriptions (exactly as written), ratings and any shoulder angles are sent to Google Gemini to write the summary.")
                             .foregroundStyle(Theme.secondaryText)
                     }
                 }
