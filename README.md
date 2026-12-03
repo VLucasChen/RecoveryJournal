@@ -106,7 +106,7 @@ More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Data flows, cont
 
 ## Running the app
 
-1. Open `RecoveryJournal.xcodeproj` in Xcode 26.5 or later. The app targets iOS 26.5. There are no third-party packages.
+1. Open `RecoveryJournal.xcodeproj` in Xcode 26.5 or later (tested with 26.6). The app targets iOS 26.5. There are no third-party packages.
 2. Choose an iPhone simulator and press Run. The simulator needs no signing.
 3. To run on an iPhone, choose your own team under Signing & Capabilities.
 4. To run the tests, press Cmd+U, or run `xcodebuild test -project RecoveryJournal.xcodeproj -scheme RecoveryJournal -destination 'platform=iOS Simulator,name=iPhone 17 Pro'`.
