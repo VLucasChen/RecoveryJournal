@@ -53,9 +53,10 @@ On a real iPhone:
   <img src="docs/screenshots/dictation.png" width="22%" alt="Dictating a journal entry: the words appear as the user speaks">
   <img src="docs/screenshots/measure.png" width="22%" alt="Measuring shoulder raise with the front camera: skeleton overlay and a live angle in degrees">
   <img src="docs/screenshots/summary.png" width="22%" alt="A summary written by Gemini, each point linked to the days it came from">
+  <img src="docs/screenshots/summary-sources.png" width="22%" alt="A summary point opened to show its source: the entry from that day, with the quoted words highlighted">
 </p>
 <p align="center">
-  <sub>Dictation, a camera measurement (face blurred here) and a summary. The summary was written from made-up entries, not real health data.</sub>
+  <sub>Dictation, a camera measurement (face blurred here), a summary, and one of its points opened to show the entry it came from, with the quoted words highlighted. The summaries were written from made-up entries, not real health data.</sub>
 </p>
 
 ## Features
