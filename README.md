@@ -26,7 +26,7 @@ Between appointments, people forget how their recovery actually went, and a clin
 
 ## Highlights
 
-- **Grounded LLM summaries.** Gemini returns JSON in a fixed schema, and every point must cite an entry, with a quote from the notes where it rests on them. The proxy drops any point whose source was not sent and empties any quote that is not copied exactly.
+- **Grounded LLM summaries.** Gemini returns JSON in a fixed schema, and every point must cite an entry, with a quote from the notes where it rests on them. The proxy removes any source that names an entry that was not sent, drops a point left without a source, and empties any quote that is not copied exactly.
 - **Evaluated, not just wired up.** 11 synthetic journals (3 to 62 entries, prompt injection, a non-English note) against the deployed proxy: 11/11 answers in the expected shape, 11/11 with every point grounded (the proxy's own check is part of that), and the injected instruction not obeyed. [Results and caveats](https://github.com/VLucasChen/recovery-journal-proxy#evaluating-the-summaries).
 - **On-device pose pipeline.** Vision body pose, confidence gating, joint angle, smoothing and repetition counting, rejecting repetitions where the trunk leans over 12 degrees near the peak or the arm turns out of the side plane.
 - **Private by default.** Entries stay on the phone unless you ask for a summary, and then only the entries in the chosen period go to Gemini (notes exactly as written, ratings and angles as recorded, no redaction), with the text of the previous summary if there is one, after a one-time consent. Video is never stored, and the API key lives only on a rate-limited Cloudflare Worker with model fallback.
@@ -85,7 +85,7 @@ flowchart TD
         Rep --> Store
         UI <--> Store
     end
-    UI -- "chosen days" --> Proxy
+    UI -- "chosen days,<br/>previous summary" --> Proxy
     subgraph Cloud["Cloudflare Worker"]
         direction TB
         Proxy["Validate, rate limit,<br/>add API key"]
@@ -99,7 +99,7 @@ flowchart TD
 Key decisions:
 
 - **The API key lives on a proxy, not in the app.** Anything shipped in an app can be extracted, so a Cloudflare Worker holds the Gemini key, limits each caller to 10 requests a minute, and falls back to a second model when the first is slow or overloaded.
-- **A summary point is kept only if it can show its source.** A shorter summary is better than an unsupported one. The app asks once for consent before any entries are sent.
+- **A summary point is kept only if it can show its source.** A shorter summary is better than an unsupported one. The overview and the comparison with the previous summary carry no sources, and the comparison says so on screen.
 - **Camera repetitions are rejected, not trusted.** A raw angle can look good while the person leans or turns, so a repetition is discarded if, near its peak, the trunk leans more than 12 degrees in over a quarter of the frames, or the upper arm's typical length falls below 75% of its starting length. The thresholds were set by hand and checked with synthetic poses (0 to 170 degrees), on an iPhone, and informally against a protractor (see the limitations below), not against a goniometer.
 - **Only measurements are stored, never video.** Frames are analysed one at a time and thrown away.
 
@@ -140,7 +140,7 @@ Use made-up entries when trying it with a free API key, because Google's terms f
 
 - `RecoveryJournal/Models`: SwiftData models, the summary service, speech, reminders, and the camera measurement pipeline (`PoseCapturePipeline`, `PoseGeometry`, `RepetitionCounter`).
 - `RecoveryJournal/Views`: SwiftUI screens.
-- `RecoveryJournalTests`: unit tests for the pose geometry, repetition counting, week grouping, export, summaries and the app lock.
+- `RecoveryJournalTests`: 52 unit tests for the pose geometry, repetition counting, week grouping, the recovery profile, export, summaries and the app lock.
 - `docs`: architecture, privacy, screenshots and the demo.
 
 ## Tech stack
@@ -159,6 +159,7 @@ Use made-up entries when trying it with a free API key, because Google's terms f
 
 - The camera measurement is a rough, single-camera 2D guide to the trend. In an informal check, three people each took three readings at 45, 90 and 135 degrees (27 readings) against a protractor, with the phone held in one position. Every reading was within 5% of the protractor angle, which is 2.3 degrees at 45, 4.5 at 90 and 6.8 at 135. That is a small sample from one setup and not a clinical validation. It has not been compared with a goniometer.
 - The summary evaluation is small (11 cases, one run each) and measures structure and grounding, not whether a summary is useful to a clinician.
+- The comparison with the previous summary has no sources to check and has only been tried by hand against the real model.
 - The app is English only, and there are no automated UI tests yet.
 
 ## Contact
