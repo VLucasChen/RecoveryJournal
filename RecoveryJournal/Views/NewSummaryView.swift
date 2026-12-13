@@ -38,7 +38,7 @@ struct NewSummaryView: View {
                         Label(periodProblem, systemImage: Theme.warningIcon)
                             .foregroundStyle(Theme.warning)
                     } else {
-                        Text("\(daysText(entriesInPeriod.count)) in this period. Their descriptions (exactly as written), ratings and any shoulder angles are sent to Google Gemini to write the summary.")
+                        Text(sendingText)
                             .foregroundStyle(Theme.secondaryText)
                     }
                 }
@@ -121,6 +121,14 @@ struct NewSummaryView: View {
             return "A summary can cover up to \(maximumDays) days. Choose a shorter period."
         }
         return "There are no entries between these dates. Choose a period that includes some recorded days."
+    }
+
+    private var sendingText: String {
+        var text = "\(daysText(entriesInPeriod.count)) in this period. Their descriptions (exactly as written), ratings and any shoulder angles are sent to Google Gemini to write the summary."
+        if let previous = RecoverySummary.previous(before: startDate, in: summaries) {
+            text += " Your summary for \(previous.periodText) is sent too, so this one can say what has changed."
+        }
+        return text
     }
 
     private var entriesInPeriod: [RecoveryEntry] {

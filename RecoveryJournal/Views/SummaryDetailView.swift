@@ -24,6 +24,19 @@ struct SummaryDetailView: View {
             }
             .listRowBackground(Theme.surface)
 
+            if let changes = summary.changesSinceLast {
+                Section {
+                    Text(changes)
+                } header: {
+                    Label("Since your last summary", systemImage: "arrow.left.arrow.right")
+                        .foregroundStyle(Theme.secondaryText)
+                } footer: {
+                    Text(comparisonNote)
+                        .foregroundStyle(Theme.secondaryText)
+                }
+                .listRowBackground(Theme.surface)
+            }
+
             ForEach(summary.points) { point in
                 Section {
                     Button {
@@ -75,6 +88,18 @@ struct SummaryDetailView: View {
                 }
             }
         }
+    }
+
+    // This comparison is written from the earlier summary's text, not from entries,
+    // so unlike the points below it has nothing to tap and check.
+    private var comparisonNote: String {
+        let compared: String
+        if let previousPeriodText = summary.previousPeriodText {
+            compared = "Compared with your summary for \(previousPeriodText)"
+        } else {
+            compared = "Compared with your previous summary"
+        }
+        return "\(compared). It is based on that summary's text, not on your entries, so it has no days to tap and check."
     }
 
     private func entry(for source: SummarySource) -> RecoveryEntry? {

@@ -19,6 +19,17 @@ enum JournalExport {
         lines.append(summary.overview)
         lines.append("")
 
+        if let changes = summary.changesSinceLast {
+            lines.append("SINCE THE LAST SUMMARY")
+            lines.append(changes)
+            if let previousPeriodText = summary.previousPeriodText {
+                lines.append("(Compared with the summary for \(previousPeriodText), not with the entries, so it has no sources.)")
+            } else {
+                lines.append("(Compared with the previous summary, not with the entries, so it has no sources.)")
+            }
+            lines.append("")
+        }
+
         lines.append("KEY POINTS")
         var number = 1
         for point in summary.points {

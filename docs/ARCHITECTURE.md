@@ -7,7 +7,7 @@ RecoveryJournal is a single-target SwiftUI app with no third-party packages. Dat
 | Model | Holds |
 |---|---|
 | `RecoveryEntry` | One day: date, description, pain (0 to 10), mobility (0 to 10). One entry per day, enforced in the form. |
-| `RecoverySummary` | A generated summary: period, overview, and points. Each point has text and sources; each source is an entry id, its date, and the exact quote the point is based on. |
+| `RecoverySummary` | A generated summary: period, overview, and points. Each point has text and sources; each source is an entry id, its date, and the exact quote the point is based on. It may also hold what changed since the previous summary, and that summary's period. |
 | `ROMMeasurement` | One shoulder measurement: date, side, peak angle, lowest valid repetition, counts of valid and rejected repetitions, and the angle series. Only angles are stored, never video. |
 
 The person's body part, date of surgery or injury and goal are small settings kept with `@AppStorage`, not models.
@@ -20,9 +20,9 @@ The person's body part, date of surgery or injury and goal are small settings ke
 
 1. The person picks a period (up to 62 days), or an automatic schedule (weekly or monthly, off by default) makes one when the app opens after a full period.
 2. The app asks once for permission to send the entries in the chosen period to Google Gemini. "Delete everything" in Settings withdraws it.
-3. `SummaryService` sends the days' descriptions, ratings and any shoulder angles to the proxy.
+3. `SummaryService` sends the days' descriptions, ratings and any shoulder angles to the proxy. If an earlier summary ended before the chosen period starts, the most recent one's overview and point texts go too, so the answer can say what has changed (`changesSinceLast`). A summary that overlaps the period is not used.
 4. The proxy validates the request, adds the API key, and asks Gemini for JSON in a fixed schema. It checks the answer again: every source must name an entry that was sent, every quote must be copied exactly from that entry, and points without a genuine source are dropped.
-5. The app saves the summary. Each point expands to show the days it came from, with the quoted words highlighted.
+5. The app saves the summary. Each point expands to show the days it came from, with the quoted words highlighted. What changed since the previous summary is shown on its own, with a note that it comes from that summary's text and has no days to check.
 
 Why a proxy: anything shipped inside an app can be extracted from it, so the API key lives only on the proxy, which also rate-limits callers and falls back to a second model if the first is slow or overloaded. See the `recovery-journal-proxy` repository.
 
@@ -49,7 +49,7 @@ A local notification is scheduled when two days pass without an entry, at the ho
 
 ## Privacy
 
-- Entries, summaries and measurements never leave the phone, except the entries in the chosen period sent for a summary after the person has agreed.
+- Entries, summaries and measurements never leave the phone, except the entries in the chosen period, and the previous summary's text, sent for a summary after the person has agreed.
 - Optional app lock (`AppLock`, `LockView`): Face ID, Touch ID or the phone passcode through `LocalAuthentication`. The lock window sits above the app's own window so it also covers sheets and the camera, and the lock engages when the app enters the background, not when it is merely inactive (permission prompts and the Face ID sheet itself make it inactive). Turning the lock on first requires one successful check, so it cannot lock the owner out.
 - No account, no name, no analytics.
 - The camera video is analysed frame by frame and never saved.

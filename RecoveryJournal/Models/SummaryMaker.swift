@@ -34,13 +34,32 @@ final class SummaryMaker {
         }
 
         let measurements = (try? context.fetch(FetchDescriptor<ROMMeasurement>())) ?? []
-        let response = try await SummaryService().summarise(sentEntries, measurements: measurements, from: start, to: end)
+        let summaries = (try? context.fetch(FetchDescriptor<RecoverySummary>())) ?? []
+        let previous = RecoverySummary.previous(before: start, in: summaries)
+
+        let response = try await SummaryService().summarise(
+            sentEntries,
+            measurements: measurements,
+            from: start,
+            to: end,
+            previous: previous
+        )
+
+        // Kept only when there was an earlier summary and the answer says something about it.
+        var changes: String?
+        if previous != nil, let text = response.changesSinceLast?.trimmingCharacters(in: .whitespacesAndNewlines), text.isEmpty == false {
+            changes = text
+        }
+
         let summary = RecoverySummary(
             periodStart: Calendar.current.startOfDay(for: start),
             periodEnd: Calendar.current.startOfDay(for: end),
             overview: response.overview,
             points: makePoints(from: response, sentEntries: sentEntries),
-            wasAutomatic: automatically
+            wasAutomatic: automatically,
+            changesSinceLast: changes,
+            previousPeriodStart: changes == nil ? nil : previous?.periodStart,
+            previousPeriodEnd: changes == nil ? nil : previous?.periodEnd
         )
         context.insert(summary)
     }

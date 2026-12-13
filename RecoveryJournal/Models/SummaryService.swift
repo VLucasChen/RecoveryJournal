@@ -20,13 +20,25 @@ struct SummaryService {
         #endif
     }
     private static let maximumNoteLength = 4000
+    // The proxy refuses a previous overview longer than this. It counts like
+    // JavaScript, in UTF-16 code units, so the app does too.
+    static let maximumPreviousOverviewLength = 1200
+    static let maximumPreviousPoints = 8
 
     // False until an address has been put in `deployedEndpoint` (or set for a Debug build).
     static var isConfigured: Bool {
         endpoint.contains("example.workers.dev") == false
     }
 
-    func summarise(_ entries: [RecoveryEntry], measurements: [ROMMeasurement], from start: Date, to end: Date) async throws -> SummaryResponse {
+    /// `previous` is the summary to compare with. Its overview and point texts are
+    /// sent, so the proxy can describe what has changed since (`changesSinceLast`).
+    func summarise(
+        _ entries: [RecoveryEntry],
+        measurements: [ROMMeasurement],
+        from start: Date,
+        to end: Date,
+        previous: RecoverySummary? = nil
+    ) async throws -> SummaryResponse {
         guard Self.isConfigured else {
             throw SummaryError.notConfigured
         }
@@ -34,23 +46,7 @@ struct SummaryService {
             throw SummaryError.failed
         }
 
-        var sentEntries: [SummaryRequest.Entry] = []
-        for entry in entries {
-            var sentMeasurements: [SummaryRequest.Measurement] = []
-            for measurement in measurements where Calendar.current.isDate(measurement.date, inSameDayAs: entry.date) {
-                sentMeasurements.append(SummaryRequest.Measurement(side: measurement.side.rawValue, peakAngle: measurement.peakAngle))
-            }
-
-            sentEntries.append(SummaryRequest.Entry(
-                id: entry.id.uuidString,
-                date: dayText(entry.date),
-                note: String(entry.note.prefix(Self.maximumNoteLength)),
-                painLevel: entry.painLevel,
-                mobility: entry.mobility,
-                measurements: Array(sentMeasurements.prefix(10))
-            ))
-        }
-        let body = SummaryRequest(periodStart: dayText(start), periodEnd: dayText(end), entries: sentEntries)
+        let body = Self.request(for: entries, measurements: measurements, from: start, to: end, previous: previous)
 
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -89,7 +85,56 @@ struct SummaryService {
         }
     }
 
-    private func dayText(_ date: Date) -> String {
+    /// What is sent to the proxy. Kept apart from `summarise` so tests can check it.
+    static func request(
+        for entries: [RecoveryEntry],
+        measurements: [ROMMeasurement],
+        from start: Date,
+        to end: Date,
+        previous: RecoverySummary?
+    ) -> SummaryRequest {
+        var sentEntries: [SummaryRequest.Entry] = []
+        for entry in entries {
+            var sentMeasurements: [SummaryRequest.Measurement] = []
+            for measurement in measurements where Calendar.current.isDate(measurement.date, inSameDayAs: entry.date) {
+                sentMeasurements.append(SummaryRequest.Measurement(side: measurement.side.rawValue, peakAngle: measurement.peakAngle))
+            }
+
+            sentEntries.append(SummaryRequest.Entry(
+                id: entry.id.uuidString,
+                date: dayText(entry.date),
+                note: String(entry.note.prefix(maximumNoteLength)),
+                painLevel: entry.painLevel,
+                mobility: entry.mobility,
+                measurements: Array(sentMeasurements.prefix(10))
+            ))
+        }
+
+        var sentPrevious: SummaryRequest.PreviousSummary?
+        if let previous {
+            sentPrevious = SummaryRequest.PreviousSummary(
+                periodStart: dayText(previous.periodStart),
+                periodEnd: dayText(previous.periodEnd),
+                overview: shortened(previous.overview, toUTF16Length: maximumPreviousOverviewLength),
+                points: previous.points.prefix(maximumPreviousPoints).map { point in
+                    point.text
+                }
+            )
+        }
+
+        return SummaryRequest(periodStart: dayText(start), periodEnd: dayText(end), entries: sentEntries, previousSummary: sentPrevious)
+    }
+
+    /// Drops whole characters from the end until the text fits, so an emoji is never cut in half.
+    static func shortened(_ text: String, toUTF16Length limit: Int) -> String {
+        var result = text
+        while result.utf16.count > limit {
+            result.removeLast()
+        }
+        return result
+    }
+
+    private static func dayText(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd"
@@ -101,6 +146,8 @@ struct SummaryRequest: Encodable {
     let periodStart: String
     let periodEnd: String
     let entries: [Entry]
+    // Left out of the JSON when there is no earlier summary.
+    let previousSummary: PreviousSummary?
 
     struct Entry: Encodable {
         let id: String
@@ -115,11 +162,20 @@ struct SummaryRequest: Encodable {
         let side: String
         let peakAngle: Double
     }
+
+    struct PreviousSummary: Encodable {
+        let periodStart: String
+        let periodEnd: String
+        let overview: String
+        let points: [String]
+    }
 }
 
 struct SummaryResponse: Decodable {
     let overview: String
     let points: [Point]
+    // How this period compares with the previous summary. Null when none was sent.
+    let changesSinceLast: String?
 
     struct Point: Decodable {
         let text: String
